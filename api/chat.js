@@ -22,6 +22,20 @@ const MAX_MESSAGES = 16;      // istemci geçmişi zaten en fazla 16 tutar
 const MAX_CHARS = 4000;       // mesaj başına (canlı piyasa verisi dahil)
 const MAX_TOTAL_CHARS = 24000;
 
+// Basit istek sınırı (sunucu örneği başına): IP başına dakikada 10 istek.
+// Asıl koruma Vercel Firewall kuralıdır; bu, onun yanında ikinci katman.
+const RATE_LIMIT = 10;
+const RATE_WINDOW_MS = 60_000;
+const hits = new Map();
+function rateLimited(ip) {
+  const now = Date.now();
+  const arr = (hits.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
+  arr.push(now);
+  hits.set(ip, arr);
+  if (hits.size > 5000) hits.clear();
+  return arr.length > RATE_LIMIT;
+}
+
 function isAllowedOrigin(origin) {
   if (!origin) return false;
   if (ALLOWED_ORIGINS.includes(origin)) return true;
@@ -44,6 +58,12 @@ export default async function handler(req, res) {
   // Tarayıcılar POST isteğinde Origin gönderir; başka sitelerden gelenleri reddet.
   if (origin && !isAllowedOrigin(origin)) {
     return res.status(403).json({ error: 'Forbidden' });
+  }
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (rateLimited(ip)) {
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({ error: 'Çok hızlı', reply: 'Biraz hızlı gittin, birkaç saniye sonra tekrar dene 🙂' });
   }
 
   let body = req.body;

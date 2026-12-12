@@ -2449,6 +2449,7 @@ async function yCallAI(msg){
   var ctx = ctxParts.length ? '[CANLI PİYASA VERİSİ - '+new Date().toLocaleTimeString('tr-TR')+'] '+ctxParts.join(' || ')+' ' : '';
   yChatHistory.push({role:'user',content:ctx+msg});
   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:yChatHistory})});
+  if(r.status===429){yChatHistory.pop();return 'Biraz hızlı gittin, birkaç saniye sonra tekrar dene 🙂';}
   if(!r.ok)throw new Error(r.status);
   const json=await r.json();
   const text=json.reply||'Yanıt alınamadı.';
