@@ -1,15 +1,47 @@
 {
   "version": 2,
   "functions": {
-    "api/market.js": { "maxDuration": 30 },
-    "api/chat.js": { "maxDuration": 30 },
-    "api/whale.js": { "maxDuration": 30 }
+    "api/market.js": {
+      "maxDuration": 30
+    },
+    "api/chat.js": {
+      "maxDuration": 30
+    },
+    "api/whale.js": {
+      "maxDuration": 30
+    }
   },
   "routes": [
-    { "src": "/api/market", "dest": "/api/market.js" },
-    { "src": "/api/chat", "dest": "/api/chat.js" },
-    { "src": "/api/whale", "dest": "/api/whale.js" },
-    { "src": "/sitemap.xml", "dest": "/sitemap.xml" },
-    { "src": "/(.*)", "dest": "/index.html" }
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Frame-Options": "SAMEORIGIN",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+      },
+      "continue": true
+    },
+    {
+      "src": "/api/market",
+      "dest": "/api/market.js"
+    },
+    {
+      "src": "/api/chat",
+      "dest": "/api/chat.js"
+    },
+    {
+      "src": "/api/whale",
+      "dest": "/api/whale.js"
+    },
+    {
+      "src": "/sitemap.xml",
+      "dest": "/sitemap.xml"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
   ]
 }
