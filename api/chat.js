@@ -16,7 +16,6 @@ Biçim kuralları (çok önemli): Cevapların bir sohbet balonunda düz metin ol
 
 const ALLOWED_ORIGINS = [
   'https://mars-finance.vercel.app',
-  'https://mars-finance-o96j.vercel.app',
 ];
 const MAX_MESSAGES = 16;      // istemci geçmişi zaten en fazla 16 tutar
 const MAX_CHARS = 4000;       // mesaj başına (canlı piyasa verisi dahil)
