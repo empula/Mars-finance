@@ -37,7 +37,7 @@ export default async function handler(req, res) {
 
     const fetches = WATCH_ADDRS.map(addr =>
       fetch(
-        'https://api.etherscan.io/api?module=account&action=txlist'
+        'https://api.etherscan.io/v2/api?chainid=1&module=account&action=txlist'
         + '&address=' + addr
         + '&page=1&offset=20&sort=desc'
         + '&apikey=' + ETHERSCAN_KEY
