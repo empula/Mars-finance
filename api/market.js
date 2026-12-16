@@ -53,7 +53,7 @@ async function buildResponse(res) {
     // durağan/bayat veri döndürmeye başladı; open.er-api.com resmi halefi.
     safeChain(['https://open.er-api.com/v6/latest/USD','https://api.exchangerate-api.com/v4/latest/USD']),
     safe('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,avalanche-2,ripple,chainlink&vs_currencies=usd&include_24hr_change=true&include_market_cap=true'),
-    safe('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&sparkline=false&price_change_percentage=24h'),
+    safe('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&sparkline=true&price_change_percentage=24h'),
     safe('https://api.alternative.me/fng/?limit=366'),
     safe('https://api.gold-api.com/price/XAU'),
     safe('https://api.gold-api.com/price/XAG'),
@@ -83,16 +83,26 @@ async function buildResponse(res) {
   // Her bölüm kendi try/catch'i içinde - biri (ör. rate-limit'e takılıp
   // dizi yerine hata nesnesi dönen bir kaynak) patlarsa diğerlerinin
   // topladığı veri çöpe gitmesin.
+  // Kartlardaki mini grafik için 7 günlük saatlik seri (CoinGecko sparkline),
+  // 4 saatte bir noktaya inceltilir. Yalnızca kartlardaki coin'ler için gönderilir.
+  const sparkOf = (id) => {
+    if(!Array.isArray(cgTop)) return undefined;
+    const c = cgTop.find(x => x.id === id);
+    const arr = c?.sparkline_in_7d?.price;
+    if(!Array.isArray(arr) || arr.length < 2) return undefined;
+    return arr.filter((v,i) => i % 4 === 0 && typeof v === 'number' && isFinite(v))
+              .map(v => Number(v.toPrecision(6)));
+  };
   let crypto = {};
   try {
     if(cg && typeof cg === 'object') {
       crypto = {
-        btc:{price:cg.bitcoin?.usd, chg:cg.bitcoin?.usd_24h_change, mcap:cg.bitcoin?.usd_market_cap},
-        eth:{price:cg.ethereum?.usd, chg:cg.ethereum?.usd_24h_change, mcap:cg.ethereum?.usd_market_cap},
-        sol:{price:cg.solana?.usd, chg:cg.solana?.usd_24h_change, mcap:cg.solana?.usd_market_cap},
-        xrp:{price:cg.ripple?.usd, chg:cg.ripple?.usd_24h_change, mcap:cg.ripple?.usd_market_cap},
-        avax:{price:cg['avalanche-2']?.usd, chg:cg['avalanche-2']?.usd_24h_change, mcap:cg['avalanche-2']?.usd_market_cap},
-        link:{price:cg.chainlink?.usd, chg:cg.chainlink?.usd_24h_change, mcap:cg.chainlink?.usd_market_cap},
+        btc:{price:cg.bitcoin?.usd, chg:cg.bitcoin?.usd_24h_change, mcap:cg.bitcoin?.usd_market_cap, spark:sparkOf('bitcoin')},
+        eth:{price:cg.ethereum?.usd, chg:cg.ethereum?.usd_24h_change, mcap:cg.ethereum?.usd_market_cap, spark:sparkOf('ethereum')},
+        sol:{price:cg.solana?.usd, chg:cg.solana?.usd_24h_change, mcap:cg.solana?.usd_market_cap, spark:sparkOf('solana')},
+        xrp:{price:cg.ripple?.usd, chg:cg.ripple?.usd_24h_change, mcap:cg.ripple?.usd_market_cap, spark:sparkOf('ripple')},
+        avax:{price:cg['avalanche-2']?.usd, chg:cg['avalanche-2']?.usd_24h_change, mcap:cg['avalanche-2']?.usd_market_cap, spark:sparkOf('avalanche-2')},
+        link:{price:cg.chainlink?.usd, chg:cg.chainlink?.usd_24h_change, mcap:cg.chainlink?.usd_market_cap, spark:sparkOf('chainlink')},
       };
     }
   } catch(e) { /* crypto boş kalır */ }
