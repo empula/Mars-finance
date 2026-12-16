@@ -354,7 +354,7 @@ function newsCat(t, fallback) {
   t = (t || '').toLowerCase();
   if (/bitcoin|crypto|ethereum|blockchain|stablecoin|\bbtc\b|\beth\b/.test(t)) return 'crypto';
   if (/oil|energy|opec|brent|wti|natural gas|fuel|crude/.test(t)) return 'energy';
-  if (/war|iran|ukraine|russia|china|conflict|sanction|military|nato|israel|gaza/.test(t)) return 'geo';
+  if (/\bwars?\b|iran|ukraine|russia|china|conflict|sanction|military|nato|israel|gaza/.test(t)) return 'geo';
   if (/\bfed\b|inflation|gdp|economy|interest rate|recession|employment|jobs report|cpi|tariff/.test(t)) return 'eco';
   if (/stock|nasdaq|s&p|dow|equit|bond|yield|earnings|shares/.test(t)) return 'markets';
   return fallback;
