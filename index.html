@@ -17,6 +17,15 @@
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));}</script>
 <title>Mars — Piyasa & Analiz</title>
 <meta name="description" content="Mars Finance | Canlı Kripto Verileri ve Yatırım Hesaplayıcı">
+<link rel="canonical" href="https://mars-finance.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mars Finance">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://mars-finance.vercel.app/">
+<meta property="og:title" content="Mars — Piyasa & Analiz">
+<meta property="og:description" content="Canlı döviz, kripto, emtia fiyatları, korku endeksi ve her sabah günlük piyasa bülteni.">
+<meta property="og:image" content="https://mars-finance.vercel.app/icon-512.png">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -247,6 +256,19 @@ body{background:var(--m-bg);color:var(--m-ink);font-family:'Manrope',sans-serif;
 .bulletin-badge{background:var(--m-accent-dim);border:1px solid rgba(213,71,31,.3);border-radius:20px;padding:3px 10px;font-size:9.5px;font-weight:700;color:var(--m-accent);letter-spacing:.05em;flex-shrink:0;}
 .bulletin-arrow{color:var(--m-ink-faint);font-size:16px;transition:transform .3s;flex-shrink:0;}
 .bulletin-body-shell{border-top:1px solid var(--m-hair);}
+/* Günlük bülten satır içi sabit renklerle yazılır; temaya uysun diye burada eziyoruz. */
+.bulletin-body-shell>div{color:var(--m-ink-dim)!important;}
+.bulletin-body-shell [style*="color:#eee"],.bulletin-body-shell [style*="color:#ccc"]{color:var(--m-ink)!important;}
+.bulletin-body-shell [style*="rgba(255,255,255,0.05)"]{background:var(--m-hair)!important;}
+.bulletin-body-shell [style*="background:#0f0f18"]{background:var(--m-surface2)!important;}
+:root[data-theme="light"] .bulletin-body-shell [style*="color:#f0a020"]{color:#9A6200!important;}
+:root[data-theme="light"] .bulletin-body-shell [style*="color:#22d45e"]{color:#1F8A50!important;}
+:root[data-theme="light"] .bulletin-body-shell [style*="color:#4f8ef7"]{color:#2A62C9!important;}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]) .bulletin-body-shell [style*="color:#f0a020"]{color:#9A6200!important;}
+  :root:not([data-theme="dark"]) .bulletin-body-shell [style*="color:#22d45e"]{color:#1F8A50!important;}
+  :root:not([data-theme="dark"]) .bulletin-body-shell [style*="color:#4f8ef7"]{color:#2A62C9!important;}
+}
 
 /* ── NEWS ─────────────────────────── */
 .news-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px;}
@@ -1279,7 +1301,7 @@ function calculateInvest() {
         let temelSonuc = parseFloat(miktar) + (parseFloat(miktar) * (parseFloat(oran) / 100));
         
         // İlk gösterim
-        sonucDegeri.innerText = "$" + temelSonuc.toLocaleString('en-US', {minimumFractionDigits: 2});
+        sonucDegeri.innerText = "$\u202f" + temelSonuc.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
         sonucKutusu.style.display = 'block';
 
         // Hedef Çubuğu Güncelleme
@@ -2067,14 +2089,9 @@ async function ySend(){
 }
 function yqSend(btn){document.getElementById('yInp').value=btn.textContent;ySend();}
 setInterval(()=>{if(yOpen)yFetchMarket();},60000);
-  setTimeout(function(){
-  if(!yOpen){
-    yToggle();
-    setTimeout(function(){
-      yAddBubble('Merhabalar! 👋 Bugünün piyasa bültenine göz attınız mı? 📰 <strong>Günlük Piyasa Bülteni</strong> kartı sizi bekliyor!', 'ai');
-    }, 800);
-  }
-}, 3000);
+// Panel kendiliğinden açılmaz (mobilde içeriği kapatıyordu); karşılama
+// mesajı panelde bekler, düğmedeki nokta yeni mesaj olduğunu gösterir.
+yAddBubble('Merhabalar! 👋 Bugünün piyasa bültenine göz attınız mı? 📰 <strong>Günlük Piyasa Bülteni</strong> kartı sizi bekliyor!', 'ai');
 
      function openAlgoModal() {
     document.getElementById('algoModal').style.display = 'block';
