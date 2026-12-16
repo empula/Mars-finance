@@ -189,6 +189,10 @@ body{background:var(--m-bg);color:var(--m-ink);font-family:'Manrope',sans-serif;
 .fear-title{font-weight:800;font-size:13.5px;color:var(--m-ink);}
 .fear-subtitle{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--m-ink-faint);margin-top:2px;}
 .fear-chip{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--m-ink-dim);border:1px solid var(--m-hair-strong);border-radius:99px;padding:3px 9px;flex-shrink:0;}
+.fear-tabs{position:relative;display:flex;gap:4px;margin-top:14px;padding:3px;background:var(--m-hair);border-radius:99px;width:max-content;}
+.fear-tab{font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:700;color:var(--m-ink-dim);background:transparent;border:0;border-radius:99px;padding:6px 14px;cursor:pointer;transition:background .2s,color .2s;}
+.fear-tab.on{background:var(--m-surface2);color:var(--m-ink);box-shadow:0 1px 6px rgba(0,0,0,.25);}
+.fear-tab:focus-visible{outline:2px solid var(--m-accent);outline-offset:1px;}
 .gauge-wrap{position:relative;width:280px;max-width:100%;margin:8px auto 0;}
 .gauge-svg{display:block;width:100%;height:auto;overflow:visible;}
 .gauge-marker{transition:transform 1.1s cubic-bezier(.34,1.3,.64,1);}
@@ -543,10 +547,14 @@ footer{text-align:center;padding:40px 16px 32px;border-top:1px solid var(--m-hai
   <div class="fear-card-glow"></div>
   <div class="fear-top">
     <div>
-      <div class="fear-title">Korku &amp; Açgözlülük</div>
-      <div class="fear-subtitle">alternative.me · kripto piyasası</div>
+      <div class="fear-title" id="fearTitle">Korku &amp; Açgözlülük</div>
+      <div class="fear-subtitle" id="fearSub">alternative.me · kripto piyasası</div>
     </div>
     <div class="fear-chip" id="fearChip" style="display:none"><span class="dot"></span>CANLI</div>
+  </div>
+  <div class="fear-tabs" role="tablist">
+    <button class="fear-tab on" role="tab" aria-selected="true" data-m="crypto" onclick="setFearMode('crypto')">Kripto</button>
+    <button class="fear-tab" role="tab" aria-selected="false" data-m="stock" onclick="setFearMode('stock')">Hisse · VIX</button>
   </div>
   <div class="gauge-wrap">
     <svg class="gauge-svg" id="gaugeSvg" viewBox="0 0 280 160" aria-hidden="true"></svg>
@@ -555,7 +563,7 @@ footer{text-align:center;padding:40px 16px 32px;border-top:1px solid var(--m-hai
       <div class="fear-label" id="fearLabel">Yükleniyor…</div>
     </div>
   </div>
-  <div class="gauge-scale"><span>0 · Korku</span><span>Açgözlülük · 100</span></div>
+  <div class="gauge-scale"><span id="fearScaleL">0 · Korku</span><span id="fearScaleR">Açgözlülük · 100</span></div>
   <div class="fear-hist-row">
     <div class="fh-item"><div class="fh-period">Dün</div><div class="fh-score" id="fh0">—</div><div class="fh-name" id="fhn0"></div></div>
     <div class="fh-item"><div class="fh-period">1 Hafta</div><div class="fh-score" id="fh1">—</div><div class="fh-name" id="fhn1"></div></div>
@@ -1000,6 +1008,7 @@ async function tryReal(){
       var pick=function(h){return h?{value:h.value,label:h.label}:null;};
       setFear(fi.value,fi.label,[pick(H[1]),pick(H[7]),pick(H[29]),pick(fi.yearAgo)],H);
     }
+    if(data.vix)setVix(data.vix);
     // Kripto sıralama — gerçek veri
     if(data.cryptoRank&&data.cryptoRank.length){
       updateCryptoRank(data.cryptoRank);
@@ -1015,81 +1024,113 @@ async function tryReal(){
 async function loadAll(){
   await tryReal();
   updateCards();
-  if(!_fearReady)document.getElementById('fearLabel').textContent='Veri alınamadı';
+  _fgTried=true;renderFear();
 }
 renderGrids();loadAll();
 setInterval(loadAll,60000);
 
 // ── FEAR & GREED INDEX
-// Bölgeler: 0–24 Aşırı Korku, 25–44 Korku, 45–55 Nötr, 56–75 Açgözlülük,
-// 76–100 Aşırı Açgözlülük. Kaynak kendi sınıflandırmasını gönderirse o esas alınır.
-var FEAR_ZONES=[[0,25],[25,45],[45,56],[56,76],[76,101]];
-var FEAR_NAMES=['Aşırı Korku','Korku','Nötr','Açgözlülük','Aşırı Açgözlülük'];
+// İki mod: Kripto (alternative.me, 0–100) ve Hisse (VIX). Gösterge her iki
+// modda da soldan sağa "korku → sakinlik/açgözlülük" konumunda çizilir.
+// Kripto bölgeleri: 0–24 Aşırı Korku, 25–44 Korku, 45–55 Nötr, 56–75 Açgözlülük,
+// 76–100 Aşırı Açgözlülük; kaynak kendi sınıflandırmasını gönderirse o esas alınır.
+// VIX bölgeleri (piyasada yaygın eşikler): 30+ Korku, 20–30 Gergin, 15–20 Normal, <15 Sakin.
 var FEAR_EN={'Extreme Fear':0,'Fear':1,'Neutral':2,'Greed':3,'Extreme Greed':4};
-function fearZone(v,label){
-  if(label&&FEAR_EN[label]!=null)return FEAR_EN[label];
-  for(var i=0;i<5;i++)if(v<FEAR_ZONES[i][1])return i;
-  return 4;
-}
+var FG={
+  crypto:{title:'Korku &amp; Açgözlülük',sub:'alternative.me · kripto piyasası',scaleL:'0 · Korku',scaleR:'Açgözlülük · 100',
+    zones:[{a:0,b:25,c:0,n:'Aşırı Korku'},{a:25,b:45,c:1,n:'Korku'},{a:45,b:56,c:2,n:'Nötr'},{a:56,b:76,c:3,n:'Açgözlülük'},{a:76,b:100,c:4,n:'Aşırı Açgözlülük'}],
+    pos:function(v){return Math.max(0,Math.min(100,v));},
+    zone:function(v,label){if(label&&FEAR_EN[label]!=null)return FEAR_EN[label];for(var i=0;i<5;i++)if(v<this.zones[i].b)return i;return 4;},
+    fmt:function(v){return String(Math.round(v));},
+    bar:function(v){return 8+v*0.36;},
+    diff:function(d){return(d>0?'+':'')+Math.round(d)+' puan';},
+    data:null},
+  stock:{title:'VIX Korku Endeksi',sub:'Cboe VIX · S&amp;P 500 oynaklığı · Yahoo Finance',scaleL:'40+ · Korku',scaleR:'Sakin · 10',
+    zones:[{a:0,b:33.3,c:0,n:'Korku'},{a:33.3,b:66.7,c:1,n:'Gergin'},{a:66.7,b:83.3,c:3,n:'Normal'},{a:83.3,b:100,c:4,n:'Sakin'}],
+    // VIX 10 → sağ uç, 40 ve üstü → sol uç
+    pos:function(v){return Math.max(0,Math.min(100,100-(v-10)/30*100));},
+    zone:function(v){return v>=30?0:v>=20?1:v>=15?2:3;},
+    fmt:function(v){return v.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});},
+    bar:function(v){return 8+Math.min(36,(v-8)*1.2);},
+    diff:function(d){return(d>0?'+':'')+d.toLocaleString('tr-TR',{maximumFractionDigits:1});},
+    data:null}
+};
+var _fgMode='crypto';
 function fearCol(z){return 'var(--fz'+z+')';}
-// Yay üzerindeki nokta: 0 → sol, 100 → sağ.
-function gaugePt(v,r){var a=Math.PI*(1-v/100);return[140+r*Math.cos(a),150-r*Math.sin(a)];}
-function drawGauge(score,zone){
+function gaugePt(p,r){var a=Math.PI*(1-p/100);return[140+r*Math.cos(a),150-r*Math.sin(a)];}
+function drawGauge(M,pos,zi){
   var R=120,g='';
-  FEAR_ZONES.forEach(function(zr,i){
-    var a=gaugePt(zr[0]+0.9,R),b=gaugePt(Math.min(100,zr[1])-0.9,R),on=i===zone;
-    g+='<path d="M'+a[0].toFixed(1)+','+a[1].toFixed(1)+' A'+R+','+R+' 0 0 1 '+b[0].toFixed(1)+','+b[1].toFixed(1)+'" fill="none" style="stroke:'+fearCol(i)+'" stroke-width="'+(on?14:10)+'" stroke-linecap="round" opacity="'+(on?1:.28)+'"/>';
+  M.zones.forEach(function(z,i){
+    var a=gaugePt(z.a+0.9,R),b=gaugePt(z.b-0.9,R),on=i===zi;
+    g+='<path d="M'+a[0].toFixed(1)+','+a[1].toFixed(1)+' A'+R+','+R+' 0 0 1 '+b[0].toFixed(1)+','+b[1].toFixed(1)+'" fill="none" style="stroke:'+fearCol(z.c)+'" stroke-width="'+(on?14:10)+'" stroke-linecap="round" opacity="'+(on?1:.28)+'"/>';
   });
   for(var t=0;t<=100;t+=5){
     var p1=gaugePt(t,R-16),p2=gaugePt(t,R-(t%25?19:23));
     g+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" style="stroke:var(--m-hair-strong)" stroke-width="1"/>';
   }
-  if(score!=null){
-    // Nokta yayın merkezi etrafında döndürülür; geçişte kayarak yerine oturur.
-    var ang=-90+score/100*180;
+  if(pos!=null){
+    var ang=-90+pos/100*180,c=fearCol(M.zones[zi].c);
     g+='<g class="gauge-marker" style="transform-origin:140px 150px;transform:rotate('+ang+'deg)">'
-      +'<circle cx="140" cy="'+(150-R)+'" r="11" style="fill:'+fearCol(zone)+'" opacity=".25"/>'
-      +'<circle cx="140" cy="'+(150-R)+'" r="6" style="fill:var(--m-ink);stroke:'+fearCol(zone)+'" stroke-width="3"/></g>';
+      +'<circle cx="140" cy="'+(150-R)+'" r="11" style="fill:'+c+'" opacity=".25"/>'
+      +'<circle cx="140" cy="'+(150-R)+'" r="6" style="fill:var(--m-ink);stroke:'+c+'" stroke-width="3"/></g>';
   }
   document.getElementById('gaugeSvg').innerHTML=g;
 }
-function setFear(score,label,hist,series){
-  var z=fearZone(score,label);
-  document.getElementById('fearCard').style.setProperty('--fc',fearCol(z));
-  document.getElementById('fearScore').textContent=score;
-  document.getElementById('fearLabel').textContent=FEAR_NAMES[z];
-  drawGauge(score,z);
-  // Geçmiş: dün, 1 hafta, 1 ay, 1 yıl önce (veri yoksa '—')
+// data: {value,label,hist:[4 x {value,label}|null],series:[en yeniden eskiye {value,label}]}
+function renderFear(){
+  var M=FG[_fgMode],D2=M.data,card=document.getElementById('fearCard');
+  document.getElementById('fearTitle').innerHTML=M.title;
+  document.getElementById('fearSub').innerHTML=M.sub;
+  document.getElementById('fearScaleL').textContent=M.scaleL;
+  document.getElementById('fearScaleR').textContent=M.scaleR;
+  document.querySelectorAll('.fear-tab').forEach(function(b){var on=b.getAttribute('data-m')===_fgMode;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  var bars=document.getElementById('fearBars'),tr=document.getElementById('fearTrend'),trl=document.getElementById('fearTrendL');
+  if(!D2){
+    card.style.setProperty('--fc','var(--m-ink-faint)');
+    document.getElementById('fearScore').textContent='—';
+    document.getElementById('fearLabel').textContent=_fgTried?'Veri alınamadı':'Yükleniyor…';
+    document.getElementById('fearChip').style.display='none';
+    drawGauge(M,null,-1);
+    for(var j=0;j<4;j++){var a=document.getElementById('fh'+j);a.textContent='—';a.style.color='';document.getElementById('fhn'+j).textContent='';}
+    bars.innerHTML='';tr.textContent='';trl.textContent='';
+    return;
+  }
+  var zi=M.zone(D2.value,D2.label),z=M.zones[zi];
+  card.style.setProperty('--fc',fearCol(z.c));
+  document.getElementById('fearScore').textContent=M.fmt(D2.value);
+  document.getElementById('fearLabel').textContent=z.n;
+  document.getElementById('fearChip').style.display='flex';
+  drawGauge(M,M.pos(D2.value),zi);
   for(var i=0;i<4;i++){
-    var h=hist&&hist[i];
-    var se=document.getElementById('fh'+i),ne=document.getElementById('fhn'+i);
+    var h=D2.hist&&D2.hist[i],se=document.getElementById('fh'+i),ne=document.getElementById('fhn'+i);
     if(h&&typeof h.value==='number'&&!isNaN(h.value)){
-      var hz=fearZone(h.value,h.label);
-      se.textContent=h.value;se.style.color=fearCol(hz);
-      ne.textContent=FEAR_NAMES[hz];ne.style.color=fearCol(hz);
+      var hz=M.zones[M.zone(h.value,h.label)];
+      se.textContent=M.fmt(h.value);se.style.color=fearCol(hz.c);
+      ne.textContent=hz.n;ne.style.color=fearCol(hz.c);
     }else{se.textContent='—';se.style.color='';ne.textContent='';}
   }
-  // Son 30 gün: soldan sağa eskiden yeniye (API bugünden geriye gönderir).
-  var bars=document.getElementById('fearBars'),tr=document.getElementById('fearTrend');
-  var pts=(series||[]).filter(function(x){return x&&typeof x.value==='number'&&!isNaN(x.value);}).slice(0,30).reverse();
+  // Son 30 gün: soldan sağa eskiden yeniye
+  var pts=(D2.series||[]).filter(function(x){return x&&typeof x.value==='number'&&!isNaN(x.value);}).slice(0,30).reverse();
   if(pts.length>=2){
-    bars.innerHTML=pts.map(function(x){return'<i title="'+x.value+'" style="height:'+(8+x.value*0.36).toFixed(1)+'px;background:'+fearCol(fearZone(x.value,x.label))+'"></i>';}).join('');
-    var diff=pts[pts.length-1].value-pts[0].value;
-    tr.textContent=pts.length+' günde '+(diff>0?'+':'')+diff+' puan';
-    document.getElementById('fearTrendL').textContent='Son '+pts.length+' gün';
-  }else{bars.innerHTML='';tr.textContent='';document.getElementById('fearTrendL').textContent='';}
-  document.getElementById('fearChip').style.display='flex';
+    bars.innerHTML=pts.map(function(x){return'<i title="'+M.fmt(x.value)+'" style="height:'+M.bar(x.value).toFixed(1)+'px;background:'+fearCol(M.zones[M.zone(x.value,x.label)].c)+'"></i>';}).join('');
+    trl.textContent='Son '+pts.length+(_fgMode==='stock'?' işlem günü':' gün');
+    tr.textContent=pts.length+(_fgMode==='stock'?' işlem gününde ':' günde ')+M.diff(pts[pts.length-1].value-pts[0].value);
+  }else{bars.innerHTML='';tr.textContent='';trl.textContent='';}
 }
-// ── FEAR & GREED — API'den gelir, simülasyon KAPALI
-// Veri gelene kadar "—" gösterilir.
-var _fearReady=false;
-function showFearPending(){
-  if(_fearReady)return;
-  document.getElementById('fearScore').textContent='—';
-  document.getElementById('fearLabel').textContent='Yükleniyor…';
-  drawGauge(null,-1);
+function setFearMode(m){_fgMode=m;renderFear();}
+function setFear(score,label,hist,series){
+  FG.crypto.data={value:score,label:label,hist:hist,series:series};
+  _fearCryptoText=score+' ('+FG.crypto.zones[FG.crypto.zone(score,label)].n+')';
+  renderFear();
 }
-showFearPending();
+function setVix(v){
+  if(!v||typeof v.value!=='number'){return;}
+  var g=v.ago||{};
+  FG.stock.data={value:v.value,hist:[g.d1,g.w1,g.m1,g.y1],series:v.history||[]};
+  renderFear();
+}
+var _fearReady=false,_fgTried=false,_fearCryptoText='';
+renderFear();
 
 // ── WORLD ASSET RANKINGS
 // ── RANKS — statik fallback
@@ -2075,9 +2116,8 @@ async function yCallAI(msg){
 
   // Fear & Greed
   try{
-    var fgEl = document.getElementById('fearScore');
-    var fgLbl = document.getElementById('fearLabel');
-    if(fgEl && fgLbl && _fearReady) ctxParts.push('Korku&Açgözlülük Endeksi: '+fgEl.textContent+' ('+fgLbl.textContent+')');
+    if(_fearCryptoText) ctxParts.push('Kripto Korku&Açgözlülük Endeksi: '+_fearCryptoText);
+    if(FG.stock.data) ctxParts.push('VIX: '+FG.stock.fmt(FG.stock.data.value));
   }catch(e){}
 
   // Son haberler (ilk 5)

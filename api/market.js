@@ -12,7 +12,7 @@ export default async function handler(req, res) {
       ok:false, ts:new Date().toISOString(), error: String(e && e.message || e),
       forex:{}, crypto:{},
       metals:{},
-      fearIndex:{value:null,label:null,timestamp:null,history:[]},
+      fearIndex:{value:null,label:null,timestamp:null,history:[]}, vix:null,
       cryptoRank:[], news:[],
     });
   }
@@ -60,6 +60,9 @@ async function buildResponse(res) {
     return [k, parseYahoo(d)];
   })).then(Object.fromEntries);
 
+  // VIX (hisse piyasası "korku endeksi"), son 1 yılın günlük kapanışları.
+  const vixP = safe('https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=1y&interval=1d').then(parseVix);
+
   const [fx, cg, cgTop, fear, goldR, silverR, platR, copperR, newsR] = await Promise.all([
     // api.exchangerate-api.com/v4 (anahtarsız) ücretsiz kullanıcılar için
     // durağan/bayat veri döndürmeye başladı; open.er-api.com resmi halefi.
@@ -75,6 +78,7 @@ async function buildResponse(res) {
   ]);
 
   const yahoo = await yahooP;
+  const vix = await vixP;
 
   let forex = {};
   try {
@@ -213,7 +217,7 @@ async function buildResponse(res) {
   return res.status(200).json({
     ok:true,
     ts:new Date().toISOString(),
-    forex, crypto, metals, fearIndex, cryptoRank, news,
+    forex, crypto, metals, fearIndex, vix, cryptoRank, news,
     // Hangi dış kaynağın yanıt verdiğini gösterir - tanı amaçlı, arayüzde kullanılmaz.
     _sources: {
       forex: Object.keys(forex).length>0, crypto: Object.keys(crypto).length>0,
@@ -222,6 +226,7 @@ async function buildResponse(res) {
       platinum: parsePrice(platR)!=null, copper: parsePrice(copperR)!=null,
       news: news.length>0,
       yahoo: Object.keys(yahoo).filter(k => yahoo[k]),
+      vix: vix != null,
     },
   });
 }
@@ -240,5 +245,27 @@ function parseYahoo(d) {
     const spark = closes.filter((_, i) => i % step === 0).map(v => Number(v.toPrecision(6)));
     if (spark[spark.length - 1] !== closes[closes.length - 1]) spark.push(Number(closes[closes.length - 1].toPrecision(6)));
     return { price, chg, spark };
+  } catch (e) { return null; }
+}
+
+// VIX: güncel değer, önceki kapanış / 1 hafta / 1 ay / 1 yıl önceki kapanışlar
+// (işlem günü sayısıyla: 1, 5, 21 gün geri ve serinin başı) ve son 30 kapanış.
+function parseVix(d) {
+  try {
+    const r = d?.chart?.result?.[0];
+    const ts = r?.timestamp || [];
+    const cl = r?.indicators?.quote?.[0]?.close || [];
+    const pts = ts.map((t, i) => ({ ts: t, value: cl[i] }))
+                  .filter(p => typeof p.value === 'number' && isFinite(p.value) && p.value > 0)
+                  .map(p => ({ ts: p.ts, value: Math.round(p.value * 100) / 100 }));
+    const live = r?.meta?.regularMarketPrice;
+    if (pts.length < 23 || typeof live !== 'number') return null;
+    const n = pts.length, at = (k) => pts[n - 1 - k] || null;
+    return {
+      value: Math.round(live * 100) / 100,
+      ts: r.meta.regularMarketTime,
+      ago: { d1: at(1), w1: at(5), m1: at(21), y1: pts[0] },
+      history: pts.slice(-30).reverse(), // en yeniden eskiye
+    };
   } catch (e) { return null; }
 }
