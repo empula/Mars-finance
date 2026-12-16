@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok:false, ts:new Date().toISOString(), error: String(e && e.message || e),
       forex:{}, crypto:{},
-      metals:{gold:{price:4670},silver:{price:69},platinum:{price:1867},copper:{price:6.75}},
+      metals:{},
       fearIndex:{value:null,label:null,timestamp:null,history:[]},
       cryptoRank:[], news:[],
     });
@@ -54,7 +54,7 @@ async function buildResponse(res) {
     safeChain(['https://open.er-api.com/v6/latest/USD','https://api.exchangerate-api.com/v4/latest/USD']),
     safe('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,avalanche-2,ripple,chainlink&vs_currencies=usd&include_24hr_change=true&include_market_cap=true'),
     safe('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&sparkline=false&price_change_percentage=24h'),
-    safe('https://api.alternative.me/fng/?limit=30'),
+    safe('https://api.alternative.me/fng/?limit=366'),
     safe('https://api.gold-api.com/price/XAU'),
     safe('https://api.gold-api.com/price/XAG'),
     safe('https://api.gold-api.com/price/XPT'),
@@ -97,19 +97,18 @@ async function buildResponse(res) {
     }
   } catch(e) { /* crypto boş kalır */ }
 
-  // gold-api.com anahtar gerektirmez ama garantili SLA sunmaz; alan adı
-  // farklı çıkarsa veya servis çökerse aşağıdaki sabit değerlere düşülür.
+  // gold-api.com anahtar gerektirmez ama garantili SLA sunmaz. Servis yanıt
+  // vermezse o maden gönderilmez; arayüz uydurma fiyat yerine '—' gösterir.
   const parsePrice = (obj) => {
     if(!obj) return null;
     const v = obj.price ?? obj.rate ?? obj.value ?? obj.ask ?? obj.bid;
     return typeof v === 'number' && isFinite(v) && v > 0 ? v : null;
   };
-  const metals = {
-    gold:{price: parsePrice(goldR) || 4670},
-    silver:{price: parsePrice(silverR) || 69},
-    platinum:{price: parsePrice(platR) || 1867},
-    copper:{price: parsePrice(copperR) || 6.75},
-  };
+  const metals = {};
+  [['gold',goldR],['silver',silverR],['platinum',platR],['copper',copperR]].forEach(([k,r])=>{
+    const v = parsePrice(r);
+    if(v != null) metals[k] = {price:v};
+  });
 
   // Haberler (CryptoCompare - anahtar gerektirmez). Rate-limit'e takılırsa
   // Data alanı dizi değil hata nesnesi olabilir - Array.isArray ile korunur.
@@ -139,10 +138,13 @@ async function buildResponse(res) {
   // API başarısız olursa value:null döner - sahte "50 Nötr" göstermeyiz,
   // frontend bunu "veri yok" sayıp mevcut/simüle değeri korur.
   const fngData = fear?.data || [];
+  const yearAgo = fngData[365];
   const fearIndex = fngData.length ? {
     value: parseInt(fngData[0].value),
-    label: fngData[0].value_classification || 'Nötr',
+    label: fngData[0].value_classification || null,
     timestamp: fngData[0].timestamp,
+    // history[0] bugün, [1] dün, [7] bir hafta, [29] yaklaşık bir ay önce.
+    yearAgo: yearAgo ? {value:parseInt(yearAgo.value), label:yearAgo.value_classification, timestamp:yearAgo.timestamp} : null,
     history: fngData.slice(0,30).map(d=>({
       value:parseInt(d.value),
       label:d.value_classification,

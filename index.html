@@ -464,7 +464,7 @@ footer{text-align:center;padding:40px 16px 32px;border-top:1px solid var(--m-hai
         <span class="dim">Gürültü yok.</span>
         <span class="pop">Sadece sinyal.</span>
       </h1>
-      <p class="hero-p">Döviz, kripto, emtia, korku endeksi, varlık sıralaması ve dünyanın en isabetli analistleri — tek ekranda.</p>
+      <p class="hero-p">Döviz, kripto, emtia, korku endeksi, varlık sıralaması ve günlük piyasa bülteni — tek ekranda.</p>
       <div class="hero-cta">
         <a class="btn-primary" href="#piyasalar">Canlı Paneli Aç</a>
         <a class="link-ghost" href="#rank">Varlık sıralamasını gör →</a>
@@ -482,7 +482,7 @@ footer{text-align:center;padding:40px 16px 32px;border-top:1px solid var(--m-hai
   <div class="spec-strip">
     <div class="wrap spec-grid">
       <div class="spec-item"><div class="spec-n mono" data-count="24" data-suffix="+">0</div><div class="spec-l">Varlık</div></div>
-      <div class="spec-item"><div class="spec-n mono" data-count="91" data-prefix="%" id="heroAcc">0</div><div class="spec-l">Ortalama İsabet</div></div>
+      <div class="spec-item"><div class="spec-n mono">Ücretsiz</div><div class="spec-l">Üyelik Gerekmez</div></div>
       <div class="spec-item"><div class="spec-n mono">Canlı</div><div class="spec-l">Veri Akışı</div></div>
       <div class="spec-item"><div class="spec-n mono" data-count="225" data-suffix="M"><span class="u">km</span></div><div class="spec-l">Mars'a Ortalama Mesafe</div></div>
     </div>
@@ -496,7 +496,7 @@ footer{text-align:center;padding:40px 16px 32px;border-top:1px solid var(--m-hai
 </div>
 
 <div class="algo-cta">
-  <div class="algo-eyebrow">Yapay Zeka Sinyalleri İçin</div>
+  <div class="algo-eyebrow">Teknik Gösterge Özeti İçin</div>
   <button onclick="openAlgoModal()" class="algo-btn">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
     Algo-Logic : Analizi Aç
@@ -512,7 +512,7 @@ footer{text-align:center;padding:40px 16px 32px;border-top:1px solid var(--m-hai
   <div class="fear-top">
     <div>
       <div class="fear-title">Korku & Açgözlülük Endeksi</div>
-      <div class="fear-subtitle">CNN Business · Kripto & Geleneksel Piyasa</div>
+      <div class="fear-subtitle">alternative.me · Kripto Piyasası</div>
     </div>
     <div class="fear-score-wrap">
       <div class="fear-score" id="fearScore">—</div>
@@ -559,29 +559,6 @@ footer{text-align:center;padding:40px 16px 32px;border-top:1px solid var(--m-hai
     <div class="fh-item"><div class="fh-period">1 Hafta</div><div class="fh-score" id="fh1">—</div><div class="fh-name" id="fhn1">—</div></div>
     <div class="fh-item"><div class="fh-period">1 Ay</div><div class="fh-score" id="fh2">—</div><div class="fh-name" id="fhn2">—</div></div>
     <div class="fh-item"><div class="fh-period">1 Yıl</div><div class="fh-score" id="fh3">—</div><div class="fh-name" id="fhn3">—</div></div>
-  </div>
-  <!-- Market sentiments -->
-  <div class="fear-sent-row">
-    <div class="sent-item">
-      <div class="sent-name">Kripto Piyasası</div>
-      <div class="sent-bar-wrap"><div class="sent-bar" id="cryptoBar" style="width:0%;background:linear-gradient(to right,#f04040,#22d45e)"></div></div>
-      <div class="sent-pct" id="cryptoPct" style="color:var(--m-pos)">—</div>
-    </div>
-    <div class="sent-item">
-      <div class="sent-name">Hisse Piyasası</div>
-      <div class="sent-bar-wrap"><div class="sent-bar" id="stockBar" style="width:0%;background:linear-gradient(to right,#f04040,#22d45e)"></div></div>
-      <div class="sent-pct" id="stockPct" style="color:var(--m-pos)">—</div>
-    </div>
-    <div class="sent-item">
-      <div class="sent-name">Döviz Piyasası</div>
-      <div class="sent-bar-wrap"><div class="sent-bar" id="forexBar" style="width:0%;background:linear-gradient(to right,#f04040,#22d45e)"></div></div>
-      <div class="sent-pct" id="forexPct" style="color:var(--m-accent)">—</div>
-    </div>
-    <div class="sent-item">
-      <div class="sent-name">Emtia</div>
-      <div class="sent-bar-wrap"><div class="sent-bar" id="commBar" style="width:0%;background:linear-gradient(to right,#f04040,#22d45e)"></div></div>
-      <div class="sent-pct" id="commPct" style="color:var(--m-pos)">—</div>
-    </div>
   </div>
 </div>
 </div>
@@ -702,9 +679,6 @@ if(bulletinDate !== today) document.getElementById('bulletinNewBadge').style.dis
   <button class="btn-primary calc-btn" onclick="calculateInvest()">Hesapla</button>
   <div id="calcResultBox" class="calc-out" style="display:none;">
     <div class="calc-out-l">1 Yıl Sonraki Tahmini Bakiye</div>
-    <div id="liveStatus" class="calc-live" style="display:none;">
-      <span class="dot"></span><span>CANLI VERİ SİMÜLASYONU</span>
-    </div>
     <div id="calcResultValue" class="calc-out-n mono">$0.00</div>
     <div id="goalProgressContainer" style="display:none;">
       <div class="calc-out-meta"><span>Hedef İlerlemesi</span><span id="goalPercentText">0%</span></div>
@@ -744,7 +718,7 @@ if(bulletinDate !== today) document.getElementById('bulletinNewBadge').style.dis
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="var(--m-accent)"/><ellipse cx="12" cy="12" rx="11" ry="4" stroke="var(--m-ink-faint)" stroke-width="1"/></svg>
     <div class="ft-lt">Mars<b>.</b></div>
   </div>
-  <div class="ft-disc">Veriler ExchangeRate-API, CoinGecko ve metals.live kaynağından alınır. Grafikler TradingView. Analist isabetleri kamuya açık tahmin kayıtlarından derlenmiştir. Yatırım tavsiyesi değildir.</div>
+  <div class="ft-disc">Veriler open.er-api.com (döviz), CoinGecko (kripto), gold-api.com (madenler), alternative.me (korku endeksi), CryptoCompare (haberler), Binance ve Etherscan (Terminal) kaynaklarından alınır. Grafikler TradingView. Yatırım tavsiyesi değildir.</div>
   <div class="ft-sig">© 2026 Mars &nbsp;·&nbsp; Tüm hakları saklıdır &nbsp;·&nbsp; Anıl Kalafat</div>
 </footer>
 
@@ -763,10 +737,6 @@ if(bulletinDate !== today) document.getElementById('bulletinNewBadge').style.dis
     <div class="m-sec">
       <div class="m-sec-lbl"><span>📈 Canlı Grafik</span><span class="m-sec-note">Vercel'de tam aktif</span></div>
       <div class="tv-box" id="tvBox" style="height:330px;"></div>
-    </div>
-    <div class="m-sec" style="margin-top:4px;">
-      <div class="m-sec-lbl">🧠 Dünya Analistleri · İsabet Sıralı</div>
-      <div id="analystList"></div>
     </div>
     <div class="m-stats" id="m-stats"></div>
     <div class="m-actions" id="m-actions"></div>
@@ -932,15 +902,19 @@ var ALL={};
 
 // ── PRICE DATA
 var D={};
-var INIT={usd:46.75,eur:50.60,gbp:58.30,jpy:29.40,chf:52.30,cad:32.10,aud:29.60,sar:12.47,btc:78100,eth:2452,sol:96,xrp:2.10,avax:19.5,link:13.1,gold:4670,silver:69,platinum:1867,copper:6.75};
-var CHGB={usd:0.18,eur:-0.12,gbp:0.31,jpy:-0.07,chf:0.09,cad:0.22,aud:-0.15,sar:0.01,btc:1.42,eth:-0.87,sol:3.21,xrp:2.14,avax:-1.38,link:0.75,gold:0.44,silver:-0.22,platinum:0.61,copper:-0.33};
-function genH(b){var a=[],v=b*.97;for(var i=0;i<24;i++){v+=b*(Math.random()-.48)*.004;a.push(v);}return a;}
-(function(){for(var k in INIT)D[k]={price:INIT[k]*(1+(Math.random()-.5)*.003),chg:CHGB[k]+(Math.random()-.5)*.2,hist:genH(INIT[k])};})();
-function simTick(){for(var k in INIT){D[k].price+=INIT[k]*(Math.random()-.5)*.0003;D[k].chg+=(Math.random()-.5)*.05;D[k].chg=Math.max(-9,Math.min(9,D[k].chg));D[k].hist.push(D[k].price);D[k].hist.shift();}}
+// Yalnızca gerçek veri gösterilir: veri gelene kadar fiyat '—' kalır.
+// hist: bu oturumda API'den gelen gerçek fiyatlar (dakikada bir), mini grafik buradan çizilir.
+['usd','eur','gbp','jpy','chf','cad','aud','sar','btc','eth','sol','xrp','avax','link','gold','silver','platinum','copper'].forEach(function(k){D[k]={price:null,chg:null,hist:[]};});
+function setReal(k,price,chg){
+  if(typeof price!=='number'||!isFinite(price)||price<=0)return;
+  var d=D[k];d.price=price;
+  d.chg=(typeof chg==='number'&&isFinite(chg))?chg:null;
+  d.hist.push(price);if(d.hist.length>30)d.hist.shift();
+}
 function fN(n,d){return Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});}
 function pStr(k){var a=ALL[k],d=D[k];if(!a||!d)return'—';var u=a.unit||'$';return u+'\u202f'+fN(d.price,a.dec);}
 function fPct(n){if(n==null)return'—';return(n>=0?'▲ +':'▼ ')+Math.abs(n).toFixed(2)+'%';}
-function makeSpark(hist,up){if(!hist||!hist.length)return'';var mn=Math.min.apply(null,hist),mx=Math.max.apply(null,hist),rng=mx-mn||1;var pts=hist.map(function(v,i){return(i/(hist.length-1)*100).toFixed(1)+','+(34-(v-mn)/rng*28-1).toFixed(1);}).join(' ');return'<svg class="spk" viewBox="0 0 100 34" preserveAspectRatio="none"><polyline fill="none" stroke="'+(up?'#22d45e':'#f04040')+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/></svg>';}
+function makeSpark(hist,up){if(!hist||hist.length<2)return'';var mn=Math.min.apply(null,hist),mx=Math.max.apply(null,hist),rng=mx-mn||1;var pts=hist.map(function(v,i){return(i/(hist.length-1)*100).toFixed(1)+','+(34-(v-mn)/rng*28-1).toFixed(1);}).join(' ');return'<svg class="spk" viewBox="0 0 100 34" preserveAspectRatio="none"><polyline fill="none" stroke="'+(up?'#22d45e':'#f04040')+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/></svg>';}
 function makeCard(a){
   var d=D[a.key]||{};var ps=d.price!=null?pStr(a.key):'—';var up=d.chg!=null&&d.chg>=0;
   var el=document.createElement('div');el.className='card';el.id='c-'+a.key;el.style.setProperty('--ca',a.accent);el.onclick=function(){openModal(a.key);};
@@ -960,7 +934,8 @@ function renderTicker(){
       var a=ALL[k],d=D[k];
       if(!a||!d||d.price==null)return '';
       var up=d.chg!=null&&d.chg>=0;
-      return '<div class="ticker-item"><b>'+a.name.toUpperCase()+'</b><span class="tk-p">'+pStr(k)+'</span><span class="'+(up?'pos':'neg')+'">'+(up?'▲':'▼')+' '+Math.abs(d.chg||0).toFixed(2)+'%</span></div>';
+      var chgHtml=d.chg==null?'':'<span class="'+(up?'pos':'neg')+'">'+(up?'▲':'▼')+' '+Math.abs(d.chg).toFixed(2)+'%</span>';
+      return '<div class="ticker-item"><b>'+a.name.toUpperCase()+'</b><span class="tk-p">'+pStr(k)+'</span>'+chgHtml+'</div>';
     }catch(e){return '';}
   }).join('');
   // Liste tamamen boş çıkarsa (D henüz hazır değilse vb.) eski içeriği
@@ -978,15 +953,17 @@ async function tryReal(){
     var data=await r.json();if(!data.ok)throw 0;
     lastApiData=data;
     // Fiyatlar
-    ['usd','eur','gbp','jpy','chf','cad','aud','sar'].forEach(function(k){if(data.forex[k])D[k].price=data.forex[k].price;});
-    ['btc','eth','sol','xrp','avax','link'].forEach(function(k){if(data.crypto[k]){D[k].price=data.crypto[k].price;D[k].chg=data.crypto[k].chg;}});
-    ['gold','silver','platinum','copper'].forEach(function(k){if(data.metals[k])D[k].price=data.metals[k].price;});
+    // Döviz ve madenlerde kaynak 24s değişim vermiyor: değişim '—' gösterilir.
+    ['usd','eur','gbp','jpy','chf','cad','aud','sar'].forEach(function(k){if(data.forex&&data.forex[k])setReal(k,data.forex[k].price,null);});
+    ['btc','eth','sol','xrp','avax','link'].forEach(function(k){if(data.crypto&&data.crypto[k])setReal(k,data.crypto[k].price,data.crypto[k].chg);});
+    ['gold','silver','platinum','copper'].forEach(function(k){if(data.metals&&data.metals[k])setReal(k,data.metals[k].price,null);});
     // Fear & Greed — gerçek veri (alternative.me)
     if(data.fearIndex&&data.fearIndex.value!=null){
       _fearReady=true;
       var fi=data.fearIndex;
-      var hist=fi.history?fi.history.slice(0,4).map(function(h){return h.value;}):[];
-      setFear(fi.value,hist);
+      var H=fi.history||[];
+      var pick=function(h){return h?{value:h.value,label:h.label}:null;};
+      setFear(fi.value,fi.label,[pick(H[1]),pick(H[7]),pick(H[29]),pick(fi.yearAgo)]);
     }
     // Kripto sıralama — gerçek veri
     if(data.cryptoRank&&data.cryptoRank.length){
@@ -1001,12 +978,10 @@ async function tryReal(){
   }catch(e){return false;}
 }
 async function loadAll(){
-  var ok=await tryReal();
-  if(!ok)simTick();
+  await tryReal();
   updateCards();
 }
 renderGrids();loadAll();
-setInterval(function(){simTick();updateCards();},3500);
 setInterval(loadAll,60000);
 
 // ── FEAR & GREED INDEX
@@ -1014,9 +989,12 @@ var FEAR_LABELS=['Aşırı Korku','Aşırı Korku','Korku','Korku','Nötr','Nöt
 var FEAR_COLORS=['#f04040','#f04040','#f08020','#f0a020','#f0d020','#c0d030','#80d040','#40c050','#22d45e','#22d45e'];
 function fearLabel(s){return FEAR_LABELS[Math.min(9,Math.floor(s/10))];}
 function fearColor(s){return FEAR_COLORS[Math.min(9,Math.floor(s/10))];}
-function setFear(score,hist){
+// alternative.me kendi sınıflandırmasını gönderir; onu Türkçeye çeviririz.
+var FEAR_TR={'Extreme Fear':'Aşırı Korku','Fear':'Korku','Neutral':'Nötr','Greed':'Açgözlülük','Extreme Greed':'Aşırı Açgözlülük'};
+function fearText(score,label){return FEAR_TR[label]||fearLabel(score);}
+function setFear(score,label,hist){
   document.getElementById('fearScore').textContent=score;
-  var lbl=fearLabel(score);
+  var lbl=fearText(score,label);
   var col=fearColor(score);
   document.getElementById('fearLabel').textContent=lbl;
   document.getElementById('fearLabel').style.color=col;
@@ -1025,29 +1003,16 @@ function setFear(score,hist){
   // Needle: score 0→left(-90deg), score 100→right(90deg)
   var angle=-90+(score/100)*180;
   document.getElementById('gaugeNeedle').style.transform='rotate('+angle+'deg)';
-  // History
-  if(hist&&hist.length>=4){
-    for(var i=0;i<4;i++){
-      var s=hist[i];var c=fearColor(s);
-      document.getElementById('fh'+i).textContent=s;
-      document.getElementById('fh'+i).style.color=c;
-      document.getElementById('fhn'+i).textContent=fearLabel(s);
-      document.getElementById('fhn'+i).style.color=c;
-    }
+  // Geçmiş: dün, 1 hafta, 1 ay, 1 yıl önce (veri yoksa '—')
+  for(var i=0;i<4;i++){
+    var h=hist&&hist[i];
+    var se=document.getElementById('fh'+i),ne=document.getElementById('fhn'+i);
+    if(h&&typeof h.value==='number'&&!isNaN(h.value)){
+      var c=fearColor(h.value);
+      se.textContent=h.value;se.style.color=c;
+      ne.textContent=fearText(h.value,h.label);ne.style.color=c;
+    }else{se.textContent='—';se.style.color='';ne.textContent='';}
   }
-  // Sentiments
-  var sentData=[
-    {id:'crypto',val:score+Math.round((Math.random()-.5)*10)},
-    {id:'stock',val:score-Math.round(5+Math.random()*8)},
-    {id:'forex',val:50+Math.round((Math.random()-.5)*20)},
-    {id:'comm',val:score+Math.round((Math.random()-.5)*15)},
-  ];
-  sentData.forEach(function(s){
-    var v=Math.max(1,Math.min(99,s.val));var c=fearColor(v);
-    var b=document.getElementById(s.id+'Bar');var p=document.getElementById(s.id+'Pct');
-    if(b){b.style.width=v+'%';b.style.background='linear-gradient(to right,#f04040,'+c+')';}
-    if(p){p.textContent=v+' — '+fearLabel(v);p.style.color=c;}
-  });
 }
 // ── FEAR & GREED — API'den gelir, simülasyon KAPALI
 // Sahte "50 Nötr" göstermek yerine veri gelene kadar dürüstçe "—" gösterir.
@@ -1061,11 +1026,6 @@ function showFearPending(){
     if(h){h.textContent='—';h.style.color='';}
     if(hn){hn.textContent='';}
   }
-  ['crypto','stock','forex','comm'].forEach(function(id){
-    var b=document.getElementById(id+'Bar'),p=document.getElementById(id+'Pct');
-    if(b)b.style.width='0%';
-    if(p){p.textContent='Veri bekleniyor';p.style.color='';}
-  });
 }
 setTimeout(showFearPending,800);
 
@@ -1245,84 +1205,7 @@ function loadNews(f){
   });
 }
 
-loadNews('crypto');setInterval(function(){loadAll();},120000);
-
-// ── ANALYSTS (accuracy-sorted, high-accuracy focus)
-var ANALYSTS={
-  btc:[
-    {name:'PlanB',role:'Quant Analist & Yaratıcı',firm:'S2F Modeli',ava:'📐',sent:'bull',
-     acc:91,calls:['BTC 2020: $60K ✓','BTC 2021: $100K ~','BTC 2024: $150K ▲'],
-     quote:'"78.000 dolar bandındaki konsolidasyon Stock-to-Flow modelinin öngördüğü birikim fazına denk geliyor. Fed\'in şahin duruşu kısa vadeli baskı yaratsa da kıtlık temelli değerleme 120.000 dolar hedefini destekliyor."',target:'$120,000',date:'2027 Q1'},
-    {name:'Willy Woo',role:'On-Chain Analist',firm:'Bağımsız',ava:'📊',sent:'bull',
-     acc:88,calls:['2020 boğa: ✓','2022 ayı: ✓','2024 ATH: ✓'],
-     quote:'"On-chain veriler 75.000-78.000 dolar bölgesinde güçlü kurumsal birikim gösteriyor. HODL dalgaları uzun vadeli yatırımcı hakimiyetinde; enflasyondaki yumuşama teyit edilirse yıl sonuna doğru 100.000 dolar test edilebilir."',target:'$100,000',date:'2026 Q4'},
-    {name:'Michael Saylor',role:'Yönetim Kurulu Başkanı',firm:'MicroStrategy',ava:'👨‍💼',sent:'bull',
-     acc:78,calls:['2020 alım ✓','2022 kayıp ✗','2024 kâr ✓'],
-     quote:'"Bitcoin, insanlık tarihinin en üstün para biçimidir. Her düzeltme kurumsal yatırımcılar için alım fırsatıdır. MicroStrategy satın almaya devam edecek."',target:'$500,000',date:'2030'},
-    {name:'Peter Schiff',role:'Baş Ekonomist',firm:'Euro Pacific Capital',ava:'🧔',sent:'bear',
-     acc:22,calls:['2017 düşüş ✗','2020 düşüş ✗','2022 düşüş ✓'],
-     quote:'"Altın 4.600 doların üzerinde tarihi zirvesindeyken Bitcoin hâlâ zirvesinin altında — bu bile hangisinin gerçek değer sakladığını gösteriyor. Fed\'in şahin duruşu spekülatif balonu eninde sonunda patlatacak."',target:'$25,000',date:'2027'},
-  ],
-  eth:[
-    {name:'Benjamin Cowen',role:'Kripto Analist',firm:'ITC Crypto',ava:'📉',sent:'bull',
-     acc:85,calls:['2021 ETH $4K: ✓','2022 düşüş: ✓','2024 yükseliş: ✓'],
-     quote:'"Ethereum 2.400-2.500 bandında risk/ödül oranı cazip hale geldi. Makro döngü ve tarihsel kalıplar, Fed gevşemeye döndüğünde 3.500 dolar bölgesine dönüşü destekliyor — ama sabır gerektiren bir senaryo bu."',target:'$3,500',date:'2027 Q1'},
-    {name:'Vitalik Buterin',role:'Kurucu',firm:'Ethereum Foundation',ava:'👨‍💻',sent:'bull',
-     acc:80,calls:['PoS geçişi ✓','Layer-2 büyüme ✓','Ölçekleme ✓'],
-     quote:'"Fiyat ne olursa olsun Layer-2 ekosistemi büyümeye devam ediyor; işlem hacmi ve rollup aktivitesi rekor seviyede. Ağın temel değeri fiyatın önünde gidiyor — bu makas uzun vadede kapanır."',target:'$4,000',date:'2027'},
-  ],
-  sol:[
-    {name:'Ansem',role:'Kripto Trader',firm:'Bağımsız',ava:'🐸',sent:'bull',
-     acc:87,calls:['SOL 2023 dip: ✓','SOL 2024 yükseliş: ✓','SOL ATH: ✓'],
-     quote:'"SOL 95 dolar bölgesinde dip birikimi yapıyor — zincir üstü aktivite ve kullanıcı sayısı fiyatın aksine güçlü. Risk iştahı geri döndüğünde bu makas hızlı kapanır; ilk hedef 180 dolar."',target:'$180',date:'2027 Q1'},
-    {name:'Anatoly Yakovenko',role:'Kurucu',firm:'Solana Labs',ava:'👨‍🔬',sent:'bull',
-     acc:75,calls:['Ağ büyümesi ✓','Kurumsal ortaklık ✓','Ücret güncellemesi ✓'],
-     quote:'"Firedancer ana ağda olgunlaştıkça Solana\'nın işlem kapasitesi katlanıyor. Kurumsal benimseme fiyat döngülerinden bağımsız ilerliyor; ekosistemin gerçek değeri önümüzdeki döngüde fiyatlanacak."',target:'$200',date:'2027'},
-  ],
-  gold:[
-    {name:'Jim Rogers',role:'Yatırımcı & Yazar',firm:'Rogers Holdings',ava:'🎩',sent:'bull',
-     acc:89,calls:['2008 altın: ✓','2020 altın: ✓','2022 gerileme: ✓'],
-     quote:'"4.000 dolar dediğimde kimse inanmamıştı, bugün 4.600\'ün üzerindeyiz. Merkez bankası alımları sürdükçe ve dolar yapısal olarak zayıfladıkça bu yükseliş bitmedi — sıradaki durak 6.000 dolar."',target:'$6,000',date:'2027'},
-    {name:'Ray Dalio',role:'Kurucu',firm:'Bridgewater Associates',ava:'🧠',sent:'bull',
-     acc:86,calls:['2008 kriz: ✓','2020 portföy: ✓','2022 enflasyon: ✓'],
-     quote:'"ABD borç yükü ve jeopolitik parçalanma ortamında altın portföylerin vazgeçilmez bileşeni olmayı sürdürüyor. Kısa vadeli düzeltmeler alım fırsatı; her portföyde en az yüzde 10-15 altın olmalı."',target:'$5,500',date:'2027'},
-    {name:'Jeffrey Gundlach',role:'CEO',firm:'DoubleLine Capital',ava:'👔',sent:'bull',
-     acc:83,calls:['Faiz tahmini: ✓','Dolar zayıflama: ✓','Tahvil satışı: ✓'],
-     quote:'"Fed\'in şahin söylemi altında kısa vadeli baskı olsa da doların uzun vadeli zayıflama trendi değişmedi. 4.500 dolar bölgesindeki düzeltmeler pozisyon artırma fırsatı; yüzde 15 altın tavsiyemi koruyorum."',target:'$5,200',date:'2027 Q1'},
-  ],
-  usd:[
-    {name:'Ray Dalio',role:'Kurucu',firm:'Bridgewater',ava:'🧠',sent:'bear',
-     acc:86,calls:['2008 kriz: ✓','Dolar rezerv: ✓','Borç krizi: ✓'],
-     quote:'"ABD\'nin yüksek borç yükü uzun vadede doların rezerv para statüsüne tehdit oluşturmaktadır. Dolar dışı varlıklara yönelmenin zamanı gelmiş olabilir."',target:'Zayıflama',date:'2026-2027'},
-    {name:'Mohamed El-Erian',role:'Baş Ekonomist',firm:'Allianz',ava:'👨‍🏫',sent:'neutral',
-     acc:84,calls:['Fed politika: ✓','Enflasyon: ✓','Resesyon: ✓'],
-     quote:'"Warsh liderliğindeki Fed\'in şahin duruşu doları kısa vadede destekliyor; ancak yüksek borç ve rezerv çeşitlendirmesi orta vadede aşağı yönlü baskıyı koruyor. 2027\'ye giden yol veri bağımlı olacak."',target:'Nötr',date:'2026-2027'},
-  ],
-  xrp:[
-    {name:'Egrag Crypto',role:'Teknik Analist',firm:'Bağımsız',ava:'📈',sent:'bull',
-     acc:82,calls:['XRP 2023: ✓','XRP dava: ✓','XRP 2024: ✓'],
-     quote:'"XRP teknik olarak uzun vadeli simetrik üçgenin içinde sıkışmaya devam ediyor. Kurumsal ODL hacmi büyürken fiyatın yatay kalması birikime işaret ediyor; kırılım yukarı yönlü olursa 5 dolar hedefi yeniden canlanır."',target:'$5',date:'2027'},
-    {name:'Brad Garlinghouse',role:'CEO',firm:'Ripple',ava:'👨‍💼',sent:'bull',
-     acc:70,calls:['Dava zaferi: ✓','Ortaklıklar: ✓','CBDC entegr.: ~'],
-     quote:'"XRP Ledger üzerindeki sınır ötesi ödeme hacmi her çeyrek rekor kırıyor. Stablecoin ve CBDC entegrasyonlarıyla ağın kullanım alanı genişliyor — değer eninde sonunda kullanımı takip eder."',target:'$5',date:'2027'},
-  ],
-  silver:[
-    {name:'Keith Neumeyer',role:'CEO',firm:'First Majestic Silver',ava:'🥈',sent:'bull',
-     acc:79,calls:['Gümüş 2020: ✓','Güneş talebi: ✓','Endüstriyel: ✓'],
-     quote:'"Gümüş 69 dolara ulaştı ama altın/gümüş oranı hâlâ tarihsel ortalamanın üzerinde — yani gümüş görece ucuz kalmaya devam ediyor. Güneş paneli ve savunma sanayii talebi arz açığını derinleştiriyor, asıl hareket henüz bitmedi: 100 dolar hedefliyorum."',target:'$100',date:'2027'},
-  ],
-  avax:[
-    {name:'Emin Gün Sirer',role:'Kurucu',firm:'Ava Labs',ava:'👨‍🔬',sent:'bull',
-     acc:72,calls:['Subnet büyüme: ✓','DeFi TVL: ✓','Kurumsal: ~'],
-     quote:'"Kurumların tokenizasyon projeleri subnet mimarisi üzerinde hızla çoğalıyor. Geleneksel finans zincire taşındıkça Avalanche bu köprünün altyapısı olmaya devam edecek — ayı piyasası bu tezi değiştirmedi."',target:'$50',date:'2027'},
-  ],
-  link:[
-    {name:'Sergey Nazarov',role:'Kurucu',firm:'Chainlink',ava:'🔗',sent:'bull',
-     acc:81,calls:['CCIP büyüme: ✓','DeFi oracle: ✓','Kurum entegr.: ✓'],
-     quote:'"Bankaların zincirler arası mesajlaşma pilotları CCIP üzerinde canlıya geçiyor. Tokenize varlık piyasası büyüdükçe oracle talebi katlanıyor — Chainlink bu altyapının fiyatlanmamış omurgası."',target:'$30',date:'2027'},
-  ],
-};
-function getAN(k){return ANALYSTS[k]||[ANALYSTS.btc[0]];}
+loadNews('crypto');
 
 // ── MODAL
 function openModal(key){
@@ -1352,30 +1235,6 @@ function openModal(key){
   }
   if(!window.TradingView){var sc=document.createElement('script');sc.src='https://s3.tradingview.com/tv.js';sc.onload=function(){setTimeout(doTV,100);};document.head.appendChild(sc);}
   else{setTimeout(doTV,50);}
-
-  // Analysts
-  var al=document.getElementById('analystList');al.innerHTML='';
-  var analysts=getAN(key).sort(function(a,b){return b.acc-a.acc;});
-  analysts.forEach(function(an){
-    var sm={bull:'📈 Yükseliş',bear:'📉 Düşüş',neutral:'⚖️ Nötr'};
-    var c=document.createElement('div');c.className='an-card';
-    var callsHtml=an.calls.map(function(cl){
-      var hit=cl.indexOf('✓')>-1;return'<span class="an-call '+(hit?'hit':'miss')+'">'+cl+'</span>';
-    }).join('');
-    var accColor=an.acc>=85?'var(--up)':an.acc>=70?'var(--gold)':'var(--dn)';
-    c.innerHTML=
-      '<div class="an-top"><div class="an-ava">'+an.ava+'</div>'
-      +'<div class="an-info"><div class="an-name">'+an.name+'</div>'
-      +'<div class="an-role">'+an.role+'</div><div class="an-firm">'+an.firm+'</div>'
-      +'<div class="an-badges"><span class="an-sent '+an.sent+'">'+sm[an.sent]+'</span></div></div></div>'
-      +'<div class="an-acc"><span class="an-acc-lbl">İsabet Oranı</span>'
-      +'<div class="an-acc-bar"><div class="an-acc-fill" style="width:'+an.acc+'%;background:linear-gradient(to right,var(--blue),'+accColor+')"></div></div>'
-      +'<span class="an-acc-pct" style="color:'+accColor+'">%'+an.acc+'</span></div>'
-      +'<div class="an-record">'+callsHtml+'</div>'
-      +'<div class="an-quote">'+an.quote+'</div>'
-      +'<div class="an-target"><span class="an-tlbl">Hedef:</span><span class="an-tval">'+an.target+'</span><span class="an-tdate">· '+an.date+'</span></div>';
-    al.appendChild(c);
-  });
 
   // Stats
   document.getElementById('m-stats').innerHTML=[
@@ -1408,7 +1267,6 @@ function calculateInvest() {
     const hedef = document.getElementById('calcGoal').value;
     const sonucKutusu = document.getElementById('calcResultBox');
     const sonucDegeri = document.getElementById('calcResultValue');
-    const liveStatus = document.getElementById('liveStatus');
     
     const progressBar = document.getElementById('goalProgressBar');
     const progressText = document.getElementById('goalPercentText');
@@ -1423,7 +1281,6 @@ function calculateInvest() {
         // İlk gösterim
         sonucDegeri.innerText = "$" + temelSonuc.toLocaleString('en-US', {minimumFractionDigits: 2});
         sonucKutusu.style.display = 'block';
-        liveStatus.style.display = 'flex';
 
         // Hedef Çubuğu Güncelleme
         if(hedef && hedef > 0) {
@@ -1436,14 +1293,6 @@ function calculateInvest() {
         } else {
             progressContainer.style.display = 'none';
         }
-
-        // --- CANLI SİMÜLASYON ---
-        // Her 2 saniyede bir rakamı çok küçük (cent seviyesinde) oynatır
-        liveInterval = setInterval(() => {
-            let dalgalanma = (Math.random() - 0.5) * 0.04; // Minik bir yukarı/aşağı hareket
-            temelSonuc += dalgalanma;
-            sonucDegeri.innerText = "$" + temelSonuc.toLocaleString('en-US', {minimumFractionDigits: 2});
-        }, 2000);
 
     } else {
         alert("Lütfen gerekli alanları doldurun.");
@@ -1704,238 +1553,13 @@ async function loadHeatmap(){
   }
 }
 function loadHeatmapFallback(){
-  var fallback=[
-    {s:'BTC',pct:2.4,price:'$68,420'},{s:'ETH',pct:-1.2,price:'$2,041'},
-    {s:'SOL',pct:3.8,price:'$122.4'},{s:'XRP',pct:0.5,price:'$0.584'},
-    {s:'BNB',pct:1.1,price:'$412'},{s:'AVAX',pct:-2.3,price:'$28.6'},
-    {s:'LINK',pct:4.2,price:'$14.8'},{s:'ADA',pct:-0.8,price:'$0.432'},
-    {s:'DOGE',pct:1.9,price:'$0.158'},{s:'DOT',pct:-1.5,price:'$6.21'},
-    {s:'TRX',pct:0.3,price:'$0.117'},{s:'LTC',pct:-0.6,price:'$84.2'},
-    {s:'XLM',pct:2.1,price:'$0.098'},{s:'UNI',pct:-3.1,price:'$7.42'},
-    {s:'NEAR',pct:5.2,price:'$4.81'},{s:'APT',pct:1.7,price:'$8.34'},
-    {s:'ARB',pct:-0.9,price:'$0.521'},{s:'OP',pct:2.8,price:'$1.24'}
-  ];
-  var grid=document.getElementById('hmGrid');grid.innerHTML='';
-  document.getElementById('hm-updated').textContent='Önbellekten';
-  fallback.forEach(function(c,i){
-    var isLg=(i===0||i===1);
-    var bg=hmColor(c.pct);
-    var txtColor=Math.abs(c.pct)>2?'rgba(255,255,255,0.95)':'rgba(255,255,255,0.7)';
-    var d=document.createElement('div');
-    d.className='hm-cell'+(isLg?' hm-lg':'');
-    d.style.background=bg;
-    d.innerHTML='<div class="hm-sym">'+c.s+'</div>'
-      +'<div class="hm-pct" style="color:'+txtColor+'">'+(c.pct>=0?'+':'')+c.pct.toFixed(1)+'%</div>'
-      +'<div class="hm-price">'+c.price+'</div>';
-    grid.appendChild(d);
-  });
-}
-
-// ── LİKİDASYON (Coinglass API)
-var CG_KEY='e7e2da34df59432aaa1f9c336c60f0f2';
-var _liqCoin='BTC';
-
-function setLiqCoin(coin,btn){
-  _liqCoin=coin;
-  document.querySelectorAll('.liq-coin-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  loadLiquidations();
-}
-
-function fmtV(v){
-  if(v>=1e9)return'$'+(v/1e9).toFixed(2)+'B';
-  if(v>=1e6)return'$'+(v/1e6).toFixed(1)+'M';
-  if(v>=1e3)return'$'+(v/1e3).toFixed(0)+'K';
-  return'$'+v;
-}
-
-async function loadLiquidations(){
-  try{
-    var r=await fetch('https://open-api.coinglass.com/public/v2/liquidation_chart?symbol='+_liqCoin+'&interval=1h',{
-      headers:{'coinglassSecret':CG_KEY}
-    });
-    if(!r.ok)throw new Error('api');
-    var data=await r.json();
-    if(data.code==='0'&&data.data){
-      var d=data.data;
-      var longT=d.longLiquidationUsd24h||0;
-      var shortT=d.shortLiquidationUsd24h||0;
-      var total=longT+shortT;
-      document.getElementById('liq-total').textContent=fmtV(total);
-      document.getElementById('liq-long').textContent=fmtV(longT);
-      document.getElementById('liq-short').textContent=fmtV(shortT);
-      var ratio=total>0?Math.round(longT/total*100):50;
-      document.getElementById('liq-ratio').textContent=ratio+'% / '+(100-ratio)+'%';
-      document.getElementById('liq-long-bar').style.width=ratio+'%';
-      document.getElementById('liq-short-bar').style.width=(100-ratio)+'%';
-      document.getElementById('liq-updated').textContent='Coinglass · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-      if(d.priceList&&d.longList&&d.shortList) drawLiqMap(d.priceList,d.longList,d.shortList,d.currentPrice||0);
-      if(d.list&&d.list.length) renderLiqList(d.list);
-      else renderLiqList(null);
-    } else throw new Error('no data');
-  } catch(e){ loadLiqSimulated(); }
-  loadOI();
-}
-
-function loadLiqSimulated(){
-  var priceBase=_liqCoin==='BTC'?68000:_liqCoin==='ETH'?2000:120;
-  var prices=[],longs=[],shorts=[];
-  for(var i=0;i<30;i++){
-    prices.push(priceBase*(0.85+i*0.01));
-    longs.push(i<10?Math.random()*5e6*(1-i/10):Math.random()*3e5);
-    shorts.push(i>20?Math.random()*5e6*((i-20)/10):Math.random()*3e5);
-  }
-  var longT=longs.reduce((a,b)=>a+b,0), shortT=shorts.reduce((a,b)=>a+b,0);
-  var total=longT+shortT, ratio=Math.round(longT/total*100);
-  document.getElementById('liq-total').textContent=fmtV(total);
-  document.getElementById('liq-long').textContent=fmtV(longT);
-  document.getElementById('liq-short').textContent=fmtV(shortT);
-  document.getElementById('liq-ratio').textContent=ratio+'% / '+(100-ratio)+'%';
-  document.getElementById('liq-long-bar').style.width=ratio+'%';
-  document.getElementById('liq-short-bar').style.width=(100-ratio)+'%';
-  document.getElementById('liq-updated').textContent='Simüle · Coinglass API bağlanıyor';
-  drawLiqMap(prices,longs,shorts,priceBase);
-  renderLiqList(null);
-}
-
-function drawLiqMap(prices,longs,shorts,currentPrice){
-  var canvas=document.getElementById('liqMapCanvas');
-  if(!canvas)return;
-  var W=canvas.offsetWidth||canvas.parentElement.offsetWidth||340;
-  var H=200;
-  canvas.width=W*2; canvas.height=H*2;
-  canvas.style.width=W+'px'; canvas.style.height=H+'px';
-  var ctx=canvas.getContext('2d');
-  ctx.scale(2,2);
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle='#0a0a12'; ctx.fillRect(0,0,W,H);
-  var n=prices.length;
-  var minP=Math.min.apply(null,prices), maxP=Math.max.apply(null,prices);
-  var maxV=Math.max.apply(null,[...longs,...shorts]);
-  var pad={l:54,r:14,t:14,b:26};
-  function pToY(p){return pad.t+(1-(p-minP)/(maxP-minP||1))*(H-pad.t-pad.b);}
-  function vToW(v){return(v/(maxV||1))*(W-pad.l-pad.r)/n*0.85;}
-  // Grid
-  ctx.strokeStyle='#181828'; ctx.lineWidth=0.5;
-  for(var i=0;i<=4;i++){
-    var y=pad.t+i*(H-pad.t-pad.b)/4;
-    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
-    var p=maxP-(maxP-minP)*i/4;
-    ctx.fillStyle='#484860'; ctx.font='9px DM Mono'; ctx.textAlign='right';
-    ctx.fillText(p>=1000?'$'+(p/1000).toFixed(0)+'K':'$'+p.toFixed(1), pad.l-4, y+3);
-  }
-  // Long barlar (kırmızı)
-  for(var i=0;i<n;i++){
-    var y=pToY(prices[i]);
-    var bH=Math.max(1,(H-pad.t-pad.b)/n*0.75);
-    var bL=vToW(longs[i]);
-    if(bL>0.5){
-      var g=ctx.createLinearGradient(pad.l,0,pad.l+bL,0);
-      g.addColorStop(0,'rgba(240,64,64,0.85)'); g.addColorStop(1,'rgba(240,64,64,0.1)');
-      ctx.fillStyle=g; ctx.fillRect(pad.l,y-bH/2,bL,bH);
-    }
-  }
-  // Short barlar (yeşil, sağdan)
-  for(var i=0;i<n;i++){
-    var y=pToY(prices[i]);
-    var bH=Math.max(1,(H-pad.t-pad.b)/n*0.75);
-    var bS=vToW(shorts[i]);
-    if(bS>0.5){
-      var g=ctx.createLinearGradient(W-pad.r,0,W-pad.r-bS,0);
-      g.addColorStop(0,'rgba(34,212,94,0.85)'); g.addColorStop(1,'rgba(34,212,94,0.1)');
-      ctx.fillStyle=g; ctx.fillRect(W-pad.r-bS,y-bH/2,bS,bH);
-    }
-  }
-  // Mevcut fiyat
-  if(currentPrice>minP&&currentPrice<maxP){
-    var cy=pToY(currentPrice);
-    ctx.strokeStyle='#4f8ef7'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
-    ctx.beginPath(); ctx.moveTo(pad.l,cy); ctx.lineTo(W-pad.r,cy); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle='rgba(79,142,247,0.9)'; ctx.font='bold 9px DM Mono'; ctx.textAlign='right';
-    ctx.fillText('$'+(currentPrice>=1000?Math.round(currentPrice).toLocaleString():currentPrice.toFixed(2)),pad.l-4,cy+3);
-  }
-  // En yoğun seviyeleri işaretle
-  var maxLiqIdx=longs.indexOf(Math.max.apply(null,longs));
-  var maxShortIdx=shorts.indexOf(Math.max.apply(null,shorts));
-  [maxLiqIdx,maxShortIdx].forEach(function(idx,j){
-    if(idx<0||idx>=n)return;
-    var y=pToY(prices[idx]);
-    ctx.fillStyle=j===0?'rgba(240,64,64,0.15)':'rgba(34,212,94,0.15)';
-    ctx.fillRect(pad.l,y-6,W-pad.l-pad.r,12);
-    ctx.fillStyle=j===0?'#f04040':'#22d45e';
-    ctx.font='bold 8px DM Mono'; ctx.textAlign='left';
-    ctx.fillText(j===0?'⚡ Güçlü Destek':'⚡ Güçlü Direnç',pad.l+4,y+3);
-  });
-  document.getElementById('liqMapOverlay').textContent=_liqCoin+' · '+n+' seviye';
-}
-
-function renderLiqList(list){
-  var el=document.getElementById('liqList'); el.innerHTML='';
-  var items=list?[...list]:[];
-  if(!items.length){
-    var coins=[_liqCoin,'ETH','SOL','XRP','BNB'];
-    for(var i=0;i<10;i++){
-      var side=Math.random()>0.5?'long':'short';
-      var price=_liqCoin==='BTC'?(65000+Math.random()*5000-2500):_liqCoin==='ETH'?(2000+Math.random()*200-100):(120+Math.random()*20);
-      items.push({symbol:coins[i%coins.length],side,liquidationUsd:(Math.random()*3+0.1)*1e6,price,time:Math.floor(Math.random()*120)});
-    }
-    items.sort((a,b)=>b.liquidationUsd-a.liquidationUsd);
-  }
-  items.slice(0,12).forEach(function(it){
-    var side=it.side||'long';
-    var d=document.createElement('div'); d.className='liq-item';
-    d.innerHTML='<div class="liq-side '+side+'">'+(side==='long'?'LONG':'SHORT')+'</div>'
-      +'<div class="liq-coin">'+(it.symbol||_liqCoin)+'</div>'
-      +'<div class="liq-val" style="color:'+(side==='long'?'#f04040':'#22d45e')+'">'+fmtV(it.liquidationUsd||0)+'</div>'
-      +'<div class="liq-price">$'+(it.price||0).toFixed(2)+'</div>'
-      +'<div class="liq-time">'+(it.time||0)+'dk</div>';
-    el.appendChild(d);
-  });
-}
-
-async function loadOI(){
-  try{
-    var r=await fetch('https://open-api.coinglass.com/public/v2/open_interest?symbol=BTC&interval=0',{headers:{'coinglassSecret':CG_KEY}});
-    if(!r.ok)throw 0;
-    var data=await r.json();
-    if(data.code==='0'&&data.data){renderOI(data.data);return;}
-  }catch(e){}
-  renderOISimulated();
-}
-
-function renderOI(list){
-  var el=document.getElementById('oi-bars'); el.innerHTML='';
-  if(!list||!list.length){renderOISimulated();return;}
-  var max=Math.max.apply(null,list.map(x=>x.openInterest||0));
-  list.slice(0,8).forEach(function(ex){
-    var pct=max>0?(ex.openInterest/max*100):0;
-    var chg=ex.openInterestChange24h||0;
-    var row=document.createElement('div'); row.className='oi-bar-row';
-    row.innerHTML='<div class="oi-bar-sym">'+(ex.exchangeName||'').slice(0,7)+'</div>'
-      +'<div class="oi-bar-wrap"><div class="oi-bar-fill" style="width:'+pct+'%;background:linear-gradient(to right,rgba(79,142,247,0.7),rgba(176,96,248,0.5));"></div>'
-      +'<div class="oi-bar-val">'+fmtV(ex.openInterest||0)+'</div></div>'
-      +'<div class="oi-bar-chg" style="color:'+(chg>=0?'#22d45e':'#f04040')+'">'+(chg>=0?'+':'')+chg.toFixed(1)+'%</div>';
-    el.appendChild(row);
-  });
-}
-
-function renderOISimulated(){
-  var exch=[{n:'Binance',oi:8.2e9,chg:1.2},{n:'Bybit',oi:5.1e9,chg:-0.8},{n:'OKX',oi:4.3e9,chg:0.5},{n:'CME',oi:3.8e9,chg:2.1},{n:'Bitget',oi:1.9e9,chg:-1.4},{n:'dYdX',oi:0.8e9,chg:0.3}];
-  var el=document.getElementById('oi-bars'); el.innerHTML='';
-  var max=exch[0].oi;
-  exch.forEach(function(ex){
-    var row=document.createElement('div'); row.className='oi-bar-row';
-    row.innerHTML='<div class="oi-bar-sym">'+ex.n+'</div>'
-      +'<div class="oi-bar-wrap"><div class="oi-bar-fill" style="width:'+(ex.oi/max*100)+'%;background:linear-gradient(to right,rgba(79,142,247,0.7),rgba(176,96,248,0.5));"></div>'
-      +'<div class="oi-bar-val">'+fmtV(ex.oi)+'</div></div>'
-      +'<div class="oi-bar-chg" style="color:'+(ex.chg>=0?'#22d45e':'#f04040')+'">'+(ex.chg>=0?'+':'')+ex.chg.toFixed(1)+'%</div>';
-    el.appendChild(row);
-  });
+  // Uydurma fiyat göstermek yerine boş durum.
+  var grid=document.getElementById('hmGrid');if(!grid)return;
+  if(!grid.querySelector('.hm-cell'))grid.innerHTML='<div class="whale-empty">'+('Veri şu an alınamıyor, birazdan tekrar denenecek.')+'</div>';
+  document.getElementById('hm-updated').textContent='Veri alınamadı';
 }
 
 // ── BALİNA TAKİBİ
-var ETHERSCAN_KEY= ' DT65SXWRJUV8P7F4T3HC5HF7J8WMW3RTHF';
 var _whaleFilter='all';
 var _whaleItems=[];
 var _btcWs=null;
@@ -2010,28 +1634,11 @@ function renderWhales(){
 }
 
 function renderWhalesFallback(){
-  var coins=[{coin:'BTC',ico:'₿',price:68000},{coin:'ETH',ico:'Ξ',price:2000},{coin:'BTC',ico:'₿',price:68000},{coin:'ETH',ico:'Ξ',price:2000},{coin:'SOL',ico:'◎',price:120},{coin:'USDT',ico:'💵',price:1}];
-  var exch=['Binance','Coinbase','Kraken','OKX','Bybit'];
-  if(_whaleItems.length===0){
-    for(var i=0;i<12;i++){
-      var c=coins[i%coins.length];
-      var type=i%3===0?'exchange':'transfer';
-      var coinVal=Math.round((Math.random()*500+50)*10)/10;
-      var usd=coinVal*c.price;
-      _whaleItems.push({coin:c.coin,ico:c.ico,type,usdVal:usd,coinVal:coinVal.toFixed(2),from:type==='exchange'?exch[i%exch.length]:'Whale Wallet',to:type==='exchange'?'Binance':exch[(i+2)%exch.length],secsAgo:Math.floor(Math.random()*1800),hash:'sim'+i});
-    }
-    _whaleItems.sort((a,b)=>b.usdVal-a.usdVal);
-  } else {
-    // Yeni simüle item ekle
-    var c=coins[Math.floor(Math.random()*coins.length)];
-    var type=Math.random()>0.6?'exchange':'transfer';
-    var coinVal=Math.round((Math.random()*400+50)*10)/10;
-    _whaleItems.unshift({coin:c.coin,ico:c.ico,type,usdVal:coinVal*c.price,coinVal:coinVal.toFixed(2),from:type==='exchange'?exch[Math.floor(Math.random()*exch.length)]:'Whale Wallet',to:'Binance',secsAgo:Math.floor(Math.random()*30),hash:'sim'+Date.now()});
-    if(_whaleItems.length>30)_whaleItems.pop();
-    _whaleItems.forEach(it=>it.secsAgo+=8);
-  }
-  document.getElementById('whale-updated').textContent='Simüle · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-  renderWhales();
+  // Gerçek veri yoksa sahte transfer üretmeyiz; eldeki gerçek liste kalır.
+  document.getElementById('whale-updated').textContent='Veri alınamadı';
+  if(_whaleItems.length){renderWhales();return;}
+  document.getElementById('whale-count').textContent='';
+  document.getElementById('whaleList').innerHTML='<div class="whale-empty">Balina verisi şu an alınamıyor, birazdan tekrar denenecek.</div>';
 }
 
 // ── LİKİDASYON (Binance Futures Public API)
@@ -2087,24 +1694,13 @@ async function loadBinanceLiq(coin){
 }
 
 function loadLiqSimulated(){
-  var priceBase=_liqCoin==='BTC'?68000:_liqCoin==='ETH'?2000:120;
-  var longT=Math.random()*50e6+10e6, shortT=Math.random()*50e6+10e6;
-  var total=longT+shortT, ratio=Math.round(longT/total*100);
-  document.getElementById('liq-total').textContent=fmtV(total);
-  document.getElementById('liq-long').textContent=fmtV(longT);
-  document.getElementById('liq-short').textContent=fmtV(shortT);
-  document.getElementById('liq-ratio').textContent=ratio+'% / '+(100-ratio)+'%';
-  document.getElementById('liq-long-bar').style.width=ratio+'%';
-  document.getElementById('liq-short-bar').style.width=(100-ratio)+'%';
-  // Simüle grafik
-  var priceBase2=_liqCoin==='BTC'?68000:_liqCoin==='ETH'?2000:120;
-  var prices2=[],longs2=[],shorts2=[];
-  for(var i=0;i<24;i++){
-    prices2.push(priceBase2*(0.88+i*0.012));
-    longs2.push(i<8?Math.random()*4e6*(1-i/8):Math.random()*2e5);
-    shorts2.push(i>16?Math.random()*4e6*((i-16)/8):Math.random()*2e5);
-  }
-  drawLiqMap(prices2,longs2,shorts2,priceBase2);
+  // Binance likidasyon verisi alınamadı: rastgele sayı üretmek yerine boş durum.
+  ['liq-total','liq-long','liq-short','liq-ratio'].forEach(function(id){document.getElementById(id).textContent='—';});
+  document.getElementById('liq-long-bar').style.width='50%';
+  document.getElementById('liq-short-bar').style.width='50%';
+  var canvas=document.getElementById('liqMapCanvas');
+  if(canvas){var ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);}
+  var ov=document.getElementById('liqMapOverlay');if(ov)ov.textContent=_liqCoin+' · veri yok';
   renderLiqList(null);
 }
 
@@ -2192,12 +1788,8 @@ function renderLiqList(data){
     });
     items.sort((a,b)=>b.liquidationUsd-a.liquidationUsd);
   } else {
-    for(var i=0;i<10;i++){
-      var side=Math.random()>0.5?'long':'short';
-      var price=_liqCoin==='BTC'?(65000+Math.random()*5000-2500):_liqCoin==='ETH'?(2000+Math.random()*200-100):(120+Math.random()*20);
-      items.push({side,symbol:_liqCoin,liquidationUsd:(Math.random()*3+0.1)*1e6,price,time:Math.floor(Math.random()*60)});
-    }
-    items.sort((a,b)=>b.liquidationUsd-a.liquidationUsd);
+    el.innerHTML='<div class="whale-empty">Likidasyon verisi şu an alınamıyor.</div>';
+    return;
   }
   items.forEach(function(it){
     var d=document.createElement('div'); d.className='liq-item';
@@ -2215,16 +1807,16 @@ async function loadOI(){
   try{
     var coins=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','AVAXUSDT','LINKUSDT','DOGEUSDT'];
     var results=await Promise.all(coins.map(s=>fetch('https://fapi.binance.com/fapi/v1/openInterest?symbol='+s).then(r=>r.json())));
+ // Her sembolün güncel fiyatı (tek istekte tüm vadeli sözleşmeler)
     var prices={};
-    var pr=await fetch('https://fapi.binance.com/fapi/v1/ticker/price?symbol=BTCUSDT');
-    var pd=await pr.json(); prices['BTCUSDT']=parseFloat(pd.price||68000);
-    var ep=await fetch('https://fapi.binance.com/fapi/v1/ticker/price?symbol=ETHUSDT');
-    var epd=await ep.json(); prices['ETHUSDT']=parseFloat(epd.price||2000);
+    var pi=await (await fetch('https://fapi.binance.com/fapi/v1/ticker/price')).json();
+    if(Array.isArray(pi))pi.forEach(function(x){prices[x.symbol]=parseFloat(x.price);});
     
     var parsed=results.map((d,i)=>{
       var sym=coins[i];
       var qty=parseFloat(d.openInterest||0);
-      var price=prices[sym]||1;
+      var price=prices[sym];
+      if(!(price>0))return{sym:sym.replace('USDT',''),oi:0,raw:qty};
       // Yaklaşık USD değer
       return{sym:sym.replace('USDT',''),oi:qty*price,raw:qty};
     }).filter(x=>x.oi>0).sort((a,b)=>b.oi-a.oi);
@@ -2248,17 +1840,8 @@ function renderOI(list){
 }
 
 function renderOISimulated(){
-  var exch=[{sym:'BTC',oi:8.2e9},{sym:'ETH',oi:3.1e9},{sym:'SOL',oi:1.4e9},{sym:'XRP',oi:0.9e9},{sym:'BNB',oi:0.7e9},{sym:'AVAX',oi:0.4e9}];
-  var el=document.getElementById('oi-bars'); el.innerHTML='';
-  var max=exch[0].oi;
-  exch.forEach(function(ex){
-    var row=document.createElement('div'); row.className='oi-bar-row';
-    row.innerHTML='<div class="oi-bar-sym">'+ex.sym+'</div>'
-      +'<div class="oi-bar-wrap"><div class="oi-bar-fill" style="width:'+(ex.oi/max*100)+'%;background:linear-gradient(to right,rgba(79,142,247,0.7),rgba(176,96,248,0.5));"></div>'
-      +'<div class="oi-bar-val">'+fmtV(ex.oi)+'</div></div>'
-      +'<div class="oi-bar-chg" style="color:#484860;">~</div>';
-    el.appendChild(row);
-  });
+  var el=document.getElementById('oi-bars');
+  el.innerHTML='<div class="whale-empty">Açık pozisyon verisi şu an alınamıyor.</div>';
 }
 
 var _terminalLoaded=false;
@@ -2430,9 +2013,9 @@ async function yCallAI(msg){
 
   // Fear & Greed
   try{
-    var fgEl = document.getElementById('fgValue');
-    var fgLbl = document.getElementById('fgLabel');
-    if(fgEl && fgLbl) ctxParts.push('Korku&Açgözlülük Endeksi: '+fgEl.textContent+' ('+fgLbl.textContent+')');
+    var fgEl = document.getElementById('fearScore');
+    var fgLbl = document.getElementById('fearLabel');
+    if(fgEl && fgLbl && _fearReady) ctxParts.push('Korku&Açgözlülük Endeksi: '+fgEl.textContent+' ('+fgLbl.textContent+')');
   }catch(e){}
 
   // Son haberler (ilk 5)
@@ -2517,9 +2100,9 @@ function closeAlgoModal() {
             <h1 style="color:var(--m-accent); margin:0; font-size:1.5rem; letter-spacing:-0.01em; font-weight: 700; font-family:'Chakra Petch',sans-serif;">Algo-Logic: <span style="font-weight: 400; color: var(--m-ink);">Stratejik Analiz Merkezi</span></h1>
           <div style="display: flex; align-items: center; gap: 8px; margin: 10px 0 20px 0;">
     <div style="width: 8px; height: 8px; background: var(--m-accent); border-radius: 50%; animation: blink 1s infinite;"></div>
-    <span style="color: var(--m-accent); font-size: 12px; font-weight: bold; letter-spacing: 1px;">ALGO-LOGIC SİSTEMİ ÇALIŞIYOR (GERÇEK ZAMANLI)</span>
+    <span style="color: var(--m-accent); font-size: 12px; font-weight: bold; letter-spacing: 1px;">TRADINGVIEW TEKNİK ANALİZ (GERÇEK ZAMANLI)</span>
 </div>
-             <p style="color:var(--m-ink-faint); margin:5px 0 0 0; font-size:11px; letter-spacing:1px; text-transform: uppercase;">Yapay Zeka Onaylı Gerçek Zamanlı Sinyal Akışı</p>
+             <p style="color:var(--m-ink-faint); margin:5px 0 0 0; font-size:11px; letter-spacing:1px; text-transform: uppercase;">Hareketli ortalama ve osilatörlere dayalı gösterge özeti</p>
         </div>
         <button onclick="closeAlgoModal()" style="background:var(--m-surface); color:var(--m-neg); border:1px solid var(--m-hair-strong); padding:8px 15px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:11px;">KAPAT [X]</button>
     </div>
