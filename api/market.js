@@ -39,6 +39,20 @@ async function buildResponse(res) {
       } finally { clearTimeout(t); }
     } catch(e) { return null; }
   };
+  // RSS gibi JSON olmayan yanıtlar için: metni döndürür, hata olursa null.
+  const safeText = async (url, timeoutMs) => {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(()=>ctrl.abort(), timeoutMs || 6000);
+      try {
+        const r = await fetch(url, { signal: ctrl.signal, headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          'Accept': 'application/rss+xml, application/xml, text/xml, */*',
+        }});
+        return r.ok ? await r.text() : null;
+      } finally { clearTimeout(t); }
+    } catch(e) { return null; }
+  };
   // Bir kaynak sırayla dener, ilk geçerli (rates alanı dolu) yanıtı döner.
   const safeChain = async (urls) => {
     for (const url of urls) {
@@ -61,6 +75,9 @@ async function buildResponse(res) {
   })).then(Object.fromEntries);
 
   // VIX (hisse piyasası "korku endeksi"), son 1 yılın günlük kapanışları.
+  // Haberler: anahtarsız RSS akışları (CryptoCompare artık boş dönüyor).
+  const rssP = Promise.all(RSS_FEEDS.map(async f => parseRss(await safeText(f.url), f)));
+
   const vixP = safe('https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=1y&interval=1d').then(parseVix);
 
   // Dünyanın en değerli şirketleri: canlı fiyat × dolaşımdaki hisse sayısı.
@@ -167,29 +184,27 @@ async function buildResponse(res) {
     metals[k] = { price, chg: y?.chg ?? null, spark: y?.spark };
   });
 
-  // Haberler (CryptoCompare - anahtar gerektirmez). Rate-limit'e takılırsa
-  // Data alanı dizi değil hata nesnesi olabilir - Array.isArray ile korunur.
+  // Haberler: RSS akışları + (yanıt verirse) CryptoCompare; başlığa göre
+  // kategori, aynı başlık tekrar edilmez, en yeni 40 haber.
   let news = [];
   try {
-    if(Array.isArray(newsR?.Data)) {
-      const getCat = (t) => {
-        t = (t||'').toLowerCase();
-        if(/oil|energy|opec|brent|wti|gas|fuel/.test(t)) return 'energy';
-        if(/war|iran|ukraine|russia|china|conflict|sanction|military|nato|israel/.test(t)) return 'geo';
-        if(/fed|inflation|gdp|economy|rate|recession|employment|cpi/.test(t)) return 'eco';
-        if(/stock|nasdaq|s&p|dow|equity|bond|yield|earnings/.test(t)) return 'markets';
-        return 'crypto';
-      };
-      const ICO = {crypto:'₿', markets:'📊', eco:'🏦', geo:'🌍', energy:'⚡'};
-      news = newsR.Data.slice(0,30).filter(a=>a.title && a.url).map(a=>{
-        const cat = getCat(a.title+' '+(a.tags||''));
-        return {
-          cat, ico: ICO[cat], title: a.title,
-          source: a.source_info?.name || a.source || 'Haber',
-          url: a.url, ts: a.published_on,
-        };
-      });
+    const items = (await rssP).flat();
+    if (Array.isArray(newsR?.Data)) {
+      for (const a of newsR.Data.slice(0, 30)) {
+        if (a.title && a.url) items.push({ title: a.title, url: a.url, ts: a.published_on,
+          source: a.source_info?.name || a.source || 'CryptoCompare', cat: 'crypto', tags: a.tags || '' });
+      }
     }
+    const seen = new Set();
+    news = items
+      .filter(a => a.title && /^https?:\/\//.test(a.url) && a.ts)
+      .sort((x, y) => y.ts - x.ts)
+      .filter(a => { const k = a.title.toLowerCase().slice(0, 80); if (seen.has(k)) return false; seen.add(k); return true; })
+      .slice(0, 40)
+      .map(a => {
+        const cat = a.cat === 'crypto' ? 'crypto' : newsCat(a.title + ' ' + (a.tags || ''), a.cat);
+        return { cat, ico: NEWS_ICO[cat], title: a.title, source: a.source, url: a.url, ts: a.ts };
+      });
   } catch(e) { /* news boş kalır */ }
 
   // API başarısız olursa value:null döner - sahte "50 Nötr" göstermeyiz,
@@ -321,4 +336,51 @@ function parseVix(d) {
       history: pts.slice(-30).reverse(), // en yeniden eskiye
     };
   } catch (e) { return null; }
+}
+
+// Anahtarsız RSS akışları; cat: başlıktan kategori çıkmazsa kullanılacak varsayılan.
+// Kripto akışlarının haberleri hep 'crypto' sayılır.
+const RSS_FEEDS = [
+  { url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', source: 'CoinDesk', cat: 'crypto' },
+  { url: 'https://cointelegraph.com/rss', source: 'Cointelegraph', cat: 'crypto' },
+  { url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html', source: 'CNBC', cat: 'markets' },
+  { url: 'https://www.cnbc.com/id/20910258/device/rss/rss.html', source: 'CNBC', cat: 'eco' },
+  { url: 'https://www.cnbc.com/id/19836768/device/rss/rss.html', source: 'CNBC', cat: 'energy' },
+  { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', source: 'BBC', cat: 'geo' },
+];
+const NEWS_ICO = { crypto:'₿', markets:'📊', eco:'🏦', geo:'🌍', energy:'⚡' };
+
+function newsCat(t, fallback) {
+  t = (t || '').toLowerCase();
+  if (/bitcoin|crypto|ethereum|blockchain|stablecoin|\bbtc\b|\beth\b/.test(t)) return 'crypto';
+  if (/oil|energy|opec|brent|wti|natural gas|fuel|crude/.test(t)) return 'energy';
+  if (/war|iran|ukraine|russia|china|conflict|sanction|military|nato|israel|gaza/.test(t)) return 'geo';
+  if (/\bfed\b|inflation|gdp|economy|interest rate|recession|employment|jobs report|cpi|tariff/.test(t)) return 'eco';
+  if (/stock|nasdaq|s&p|dow|equit|bond|yield|earnings|shares/.test(t)) return 'markets';
+  return fallback;
+}
+
+// Basit RSS 2.0 ayrıştırıcı (bağımlılıksız): <item> içinden başlık, bağlantı, tarih.
+function parseRss(xml, feed) {
+  if (typeof xml !== 'string' || !xml.includes('<item')) return [];
+  const tag = (block, name) => {
+    const m = block.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + name + '>', 'i'));
+    if (!m) return '';
+    return m[1].replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1').trim();
+  };
+  const decode = s => s
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
+  const out = [];
+  for (const block of xml.split(/<item[\s>]/i).slice(1, 26)) {
+    const title = decode(tag(block, 'title'));
+    let url = decode(tag(block, 'link'));
+    if (!/^https?:\/\//.test(url)) url = decode(tag(block, 'guid'));
+    const ts = Math.floor(Date.parse(tag(block, 'pubDate')) / 1000);
+    if (title && /^https?:\/\//.test(url) && ts > 0) out.push({ title, url, ts, source: feed.source, cat: feed.cat });
+  }
+  return out;
 }
