@@ -59,7 +59,7 @@
   --m-hair:rgba(243,241,236,.09);
   --m-hair-strong:rgba(243,241,236,.16);
   --m-radius:6px;
-  --fear-bg:#0D0D0D;--fear-box:rgba(243,241,236,.05);
+  --card-bg:#0D0D0D;--fear-box:rgba(243,241,236,.05);
 }
 :root[data-theme="light"]{
   --m-bg:#EDEBE6;--m-surface:#E1DED6;--m-surface2:#D6D2C7;
@@ -67,7 +67,7 @@
   --m-accent:#C23E17;--m-accent-dim:rgba(194,62,23,.10);
   --m-pos:#1F9E5C;--m-neg:#D3234A;
   --m-hair:rgba(23,20,15,.11);--m-hair-strong:rgba(23,20,15,.2);
-  --fear-bg:linear-gradient(160deg,var(--m-surface2),var(--m-surface) 60%);--fear-box:var(--m-hair);
+  --card-bg:linear-gradient(160deg,var(--m-surface2),var(--m-surface) 60%);--fear-box:var(--m-hair);
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
@@ -76,7 +76,7 @@
     --m-accent:#C23E17;--m-accent-dim:rgba(194,62,23,.10);
     --m-pos:#1F9E5C;--m-neg:#D3234A;
     --m-hair:rgba(23,20,15,.11);--m-hair-strong:rgba(23,20,15,.2);
-  --fear-bg:linear-gradient(160deg,var(--m-surface2),var(--m-surface) 60%);--fear-box:var(--m-hair);
+  --card-bg:linear-gradient(160deg,var(--m-surface2),var(--m-surface) 60%);--fear-box:var(--m-hair);
   }
 }
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
@@ -186,7 +186,7 @@ body{background:var(--m-bg);color:var(--m-ink);font-family:'Manrope',sans-serif;
 :root{--fz0:#f04040;--fz1:#f08020;--fz2:#e8c820;--fz3:#80d040;--fz4:#22d45e;}
 :root[data-theme="light"]{--fz0:#D3234A;--fz1:#C85A10;--fz2:#A88A00;--fz3:#4E9A1E;--fz4:#1F9E5C;}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--fz0:#D3234A;--fz1:#C85A10;--fz2:#A88A00;--fz3:#4E9A1E;--fz4:#1F9E5C;}}
-.fear-card{--fc:var(--m-ink-faint);position:relative;overflow:hidden;background:var(--fear-bg);border:1px solid var(--m-hair);border-radius:22px;padding:18px 18px 16px;}
+.fear-card{--fc:var(--m-ink-faint);position:relative;overflow:hidden;background:var(--card-bg);border:1px solid var(--m-hair);border-radius:22px;padding:18px 18px 16px;}
 .fear-card-glow{position:absolute;left:50%;top:40px;width:280px;height:280px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--fc) 22%,transparent),transparent 65%);transition:background .6s;}
 .fear-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .fear-title{font-weight:800;font-size:13.5px;color:var(--m-ink);}
@@ -321,7 +321,7 @@ body{background:var(--m-bg);color:var(--m-ink);font-family:'Manrope',sans-serif;
 
 /* PRICE CARD — yuvarlak kutucuk, alt kenara yaslanan dolgulu grafik */
 .card{--ca:var(--m-accent);position:relative;overflow:hidden;cursor:pointer;
-  background:linear-gradient(160deg,var(--m-surface2),var(--m-surface) 60%);
+  background:var(--card-bg);
   border:1px solid var(--m-hair);border-radius:18px;padding:14px 14px 0;
   transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}
 .card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ca) 45%,transparent);box-shadow:0 10px 30px -12px color-mix(in srgb,var(--ca) 55%,transparent);}
