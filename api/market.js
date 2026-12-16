@@ -48,6 +48,18 @@ async function buildResponse(res) {
     return null;
   };
 
+  // Yahoo Finance: döviz ve madenler için 7 günlük saatlik seri ve günlük
+  // değişim. Resmi olmayan bir uç nokta; yanıt vermezse kartlar eski
+  // davranışa döner (fiyat diğer kaynaktan, grafik oturumda oluşur).
+  const YAHOO = {
+    usd:'USDTRY=X', eur:'EURTRY=X', gbp:'GBPTRY=X', jpy:'JPYTRY=X', chf:'CHFTRY=X',
+    cad:'CADTRY=X', aud:'AUDTRY=X', gold:'GC=F', silver:'SI=F', platinum:'PL=F', copper:'HG=F',
+  };
+  const yahooP = Promise.all(Object.entries(YAHOO).map(async ([k, sym]) => {
+    const d = await safe('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=7d&interval=1h');
+    return [k, parseYahoo(d)];
+  })).then(Object.fromEntries);
+
   const [fx, cg, cgTop, fear, goldR, silverR, platR, copperR, newsR] = await Promise.all([
     // api.exchangerate-api.com/v4 (anahtarsız) ücretsiz kullanıcılar için
     // durağan/bayat veri döndürmeye başladı; open.er-api.com resmi halefi.
@@ -58,9 +70,11 @@ async function buildResponse(res) {
     safe('https://api.gold-api.com/price/XAU'),
     safe('https://api.gold-api.com/price/XAG'),
     safe('https://api.gold-api.com/price/XPT'),
-    safe('https://api.gold-api.com/price/XCU'),
+    safe('https://api.gold-api.com/price/HG'), // bakır: gold-api'de kodu HG (XCU yok)
     safe('https://min-api.cryptocompare.com/data/v2/news/?lang=EN&limit=30&sortOrder=latest'),
   ]);
+
+  const yahoo = await yahooP;
 
   let forex = {};
   try {
@@ -79,6 +93,19 @@ async function buildResponse(res) {
       };
     }
   } catch(e) { /* forex boş kalır, frontend son bilinen değeri korur */ }
+  // Yahoo verisi varsa: daha güncel fiyat, günlük değişim ve 7 günlük seri.
+  for (const k of ['usd','eur','gbp','jpy','chf','cad','aud']) {
+    const y = yahoo[k];
+    if (!y) continue;
+    forex[k] = { price: Number(y.price.toFixed(k === 'jpy' ? 4 : 2)), chg: y.chg, spark: y.spark };
+  }
+  // Suudi riyali dolara 3,75 ile sabitlidir; Yahoo'da SAR/TRY yok, dolardan türetilir.
+  if (yahoo.usd) {
+    forex.sar = {
+      price: Number((yahoo.usd.price / 3.75).toFixed(2)), chg: yahoo.usd.chg,
+      spark: yahoo.usd.spark.map(v => Number((v / 3.75).toPrecision(6))),
+    };
+  }
 
   // Her bölüm kendi try/catch'i içinde - biri (ör. rate-limit'e takılıp
   // dizi yerine hata nesnesi dönen bir kaynak) patlarsa diğerlerinin
@@ -114,10 +141,15 @@ async function buildResponse(res) {
     const v = obj.price ?? obj.rate ?? obj.value ?? obj.ask ?? obj.bid;
     return typeof v === 'number' && isFinite(v) && v > 0 ? v : null;
   };
+  // Fiyat gold-api'nin spot fiyatı; değişim ve grafik Yahoo'daki vadeli
+  // kontrattan (GC/SI/PL/HG=F). Spot yoksa vadeli fiyat kullanılır.
   const metals = {};
   [['gold',goldR],['silver',silverR],['platinum',platR],['copper',copperR]].forEach(([k,r])=>{
     const v = parsePrice(r);
-    if(v != null) metals[k] = {price:v};
+    const y = yahoo[k];
+    const price = v ?? y?.price;
+    if(price == null) return;
+    metals[k] = { price, chg: y?.chg ?? null, spark: y?.spark };
   });
 
   // Haberler (CryptoCompare - anahtar gerektirmez). Rate-limit'e takılırsa
@@ -189,6 +221,24 @@ async function buildResponse(res) {
       gold: parsePrice(goldR)!=null, silver: parsePrice(silverR)!=null,
       platinum: parsePrice(platR)!=null, copper: parsePrice(copperR)!=null,
       news: news.length>0,
+      yahoo: Object.keys(yahoo).filter(k => yahoo[k]),
     },
   });
+}
+
+// Yahoo v8 chart yanıtından fiyat, günlük % değişim ve inceltilmiş seri çıkarır.
+function parseYahoo(d) {
+  try {
+    const r = d?.chart?.result?.[0];
+    const m = r?.meta;
+    const closes = (r?.indicators?.quote?.[0]?.close || []).filter(v => typeof v === 'number' && isFinite(v));
+    const price = m?.regularMarketPrice;
+    if (typeof price !== 'number' || !(price > 0) || closes.length < 2) return null;
+    const prev = m.previousClose ?? m.chartPreviousClose;
+    const chg = typeof prev === 'number' && prev > 0 ? (price / prev - 1) * 100 : null;
+    const step = Math.max(1, Math.floor(closes.length / 42));
+    const spark = closes.filter((_, i) => i % step === 0).map(v => Number(v.toPrecision(6)));
+    if (spark[spark.length - 1] !== closes[closes.length - 1]) spark.push(Number(closes[closes.length - 1].toPrecision(6)));
+    return { price, chg, spark };
+  } catch (e) { return null; }
 }

@@ -330,7 +330,8 @@ body{background:var(--m-bg);color:var(--m-ink);font-family:'Manrope',sans-serif;
 .card-spark{position:relative;height:52px;margin:8px -14px 0;}
 .spk{display:block;width:100%;height:52px;}
 .spk-dot{position:absolute;right:3px;width:6px;height:6px;margin-top:-3px;border-radius:50%;animation:dpulse 2s ease-in-out infinite;}
-.spk-tag{position:absolute;bottom:3px;left:14px;font-family:'IBM Plex Mono',monospace;font-size:8.5px;color:var(--m-ink-faint);letter-spacing:.06em;}
+.spk-tag{font-family:'IBM Plex Mono',monospace;font-size:8.5px;font-weight:500;color:var(--m-ink-faint);letter-spacing:.06em;margin-left:5px;padding:1px 5px;border:1px solid var(--m-hair-strong);border-radius:99px;vertical-align:1px;}
+.spk-tag:empty{display:none;}
 .spk-wait{height:100%;display:flex;align-items:center;padding:0 14px;gap:8px;}
 .spk-wait span{flex:1;border-top:1px dashed var(--m-ink-faint);opacity:.6;}
 .spk-wait em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--m-ink-faint);}
@@ -747,7 +748,7 @@ if(bulletinDate !== today) document.getElementById('bulletinNewBadge').style.dis
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="var(--m-accent)"/><ellipse cx="12" cy="12" rx="11" ry="4" stroke="var(--m-ink-faint)" stroke-width="1"/></svg>
     <div class="ft-lt">Mars<b>.</b></div>
   </div>
-  <div class="ft-disc">Veriler open.er-api.com (döviz), CoinGecko (kripto), gold-api.com (madenler), alternative.me (korku endeksi), CryptoCompare (haberler), Binance ve Etherscan (Terminal) kaynaklarından alınır. Grafikler TradingView. Yatırım tavsiyesi değildir.</div>
+  <div class="ft-disc">Veriler open.er-api.com ve Yahoo Finance (döviz), CoinGecko (kripto), gold-api.com ve Yahoo Finance (madenler), alternative.me (korku endeksi), CryptoCompare (haberler), Binance ve Etherscan (Terminal) kaynaklarından alınır. Grafikler TradingView. Yatırım tavsiyesi değildir.</div>
   <div class="ft-sig">© 2026 Mars &nbsp;·&nbsp; Tüm hakları saklıdır &nbsp;·&nbsp; Anıl Kalafat</div>
 </footer>
 
@@ -905,7 +906,7 @@ var ASSETS={
     {key:'usd',ico:'🇺🇸',name:'Dolar',sym:'USD/TRY',tvSym:'FX_IDC:USDTRY',unit:'₺',dec:2,accent:'#4f8ef7'},
     {key:'eur',ico:'🇪🇺',name:'Euro',sym:'EUR/TRY',tvSym:'FX_IDC:EURTRY',unit:'₺',dec:2,accent:'#6366f1'},
     {key:'gbp',ico:'🇬🇧',name:'Sterlin',sym:'GBP/TRY',tvSym:'FX_IDC:GBPTRY',unit:'₺',dec:2,accent:'#8b5cf6'},
-    {key:'jpy',ico:'🇯🇵',name:'Yen',sym:'JPY/TRY',tvSym:'FX_IDC:JPYTRY',unit:'₺',dec:2,accent:'#ec4899'},
+    {key:'jpy',ico:'🇯🇵',name:'Yen',sym:'JPY/TRY',tvSym:'FX_IDC:JPYTRY',unit:'₺',dec:4,accent:'#ec4899'},
     {key:'chf',ico:'🇨🇭',name:'İsv. Frangı',sym:'CHF/TRY',tvSym:'FX_IDC:CHFTRY',unit:'₺',dec:2,accent:'#f04040'},
     {key:'cad',ico:'🇨🇦',name:'Kanada $',sym:'CAD/TRY',tvSym:'FX_IDC:CADTRY',unit:'₺',dec:2,accent:'#f97316'},
     {key:'aud',ico:'🇦🇺',name:'Avust. $',sym:'AUD/TRY',tvSym:'FX_IDC:AUDTRY',unit:'₺',dec:2,accent:'#14b8a6'},
@@ -938,8 +939,9 @@ function setReal(k,price,chg,spark){
   if(typeof price!=='number'||!isFinite(price)||price<=0)return;
   var d=D[k];d.price=price;
   d.chg=(typeof chg==='number'&&isFinite(chg))?chg:null;
-  // Kripto için CoinGecko'nun 7 günlük gerçek fiyat serisi varsa onu kullan.
-  if(Array.isArray(spark)&&spark.length>=2){d.hist=spark.concat([price]);d.spark7d=true;return;}
+  // Sunucudan 7 günlük gerçek seri geldiyse (kripto: CoinGecko, döviz ve
+  // madenler: Yahoo Finance) grafiği ondan çiz.
+  if(Array.isArray(spark)&&spark.length>=2){d.hist=spark.slice();d.spark7d=true;return;}
   if(d.spark7d)return; // 7G serisi bir sonraki gelen seriyle yenilenir
   d.hist.push(price);if(d.hist.length>30)d.hist.shift();
 }
@@ -967,19 +969,19 @@ function makeSpark(key){
     +'<path d="'+p+' L100,'+H+' L0,'+H+' Z" fill="url(#'+gid+')"/>'
     +'<path d="'+p+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'
     +'<span class="spk-dot" style="top:'+lastY.toFixed(1)+'px;background:'+col+';box-shadow:0 0 8px '+col+'"></span>'
-    +(d.spark7d?'<span class="spk-tag">7G</span>':'');
+    ;
 }
 function makeCard(a){
   var d=D[a.key]||{};var ps=d.price!=null?pStr(a.key):'—';var up=d.chg!=null&&d.chg>=0;
   var el=document.createElement('div');el.className='card';el.id='c-'+a.key;el.style.setProperty('--ca',a.accent);el.onclick=function(){openModal(a.key);};
   el.innerHTML='<div class="card-top"><span class="card-ico">'+a.ico+'</span><span class="cbadge '+(d.chg==null?'nt':up?'up':'dn')+'" id="b-'+a.key+'">'+fPct(d.chg)+'</span></div>'
-    +'<div class="card-name">'+a.name+'<span class="card-sym">'+a.sym+'</span></div>'
+    +'<div class="card-name">'+a.name+'<span class="card-sym">'+a.sym+'</span><span class="spk-tag" id="t-'+a.key+'" title="Grafik son 7 günü gösterir">'+(d.spark7d?'7G':'')+'</span></div>'
     +'<div class="card-price" id="p-'+a.key+'">'+ps+'</div>'
     +'<div class="card-spark" id="sp-'+a.key+'">'+makeSpark(a.key)+'</div>';
   return el;
 }
 function renderGrids(){['forex','crypto','metals'].forEach(function(c){var g=document.getElementById(c+'-grid');g.innerHTML='';ASSETS[c].forEach(function(a){g.appendChild(makeCard(a));});});}
-function updateCards(){for(var k in ALL){try{var p=document.getElementById('p-'+k),b=document.getElementById('b-'+k),s=document.getElementById('sp-'+k);if(!p)continue;var d=D[k]||{};p.textContent=d.price!=null?pStr(k):'—';var up=d.chg!=null&&d.chg>=0;if(b){b.className='cbadge '+(d.chg==null?'nt':up?'up':'dn');b.textContent=fPct(d.chg);}if(s)s.innerHTML=makeSpark(k);}catch(e){}}renderTicker();}
+function updateCards(){for(var k in ALL){try{var p=document.getElementById('p-'+k),b=document.getElementById('b-'+k),s=document.getElementById('sp-'+k);if(!p)continue;var d=D[k]||{};p.textContent=d.price!=null?pStr(k):'—';var up=d.chg!=null&&d.chg>=0;if(b){b.className='cbadge '+(d.chg==null?'nt':up?'up':'dn');b.textContent=fPct(d.chg);}if(s)s.innerHTML=makeSpark(k);var t=document.getElementById('t-'+k);if(t)t.textContent=d.spark7d?'7G':'';}catch(e){}}renderTicker();}
 
 // ── TICKER BAND (gerçek D verisinden — canlı fiyatlar)
 var TICKER_KEYS=['usd','eur','gbp','btc','eth','sol','gold','silver'];
@@ -1010,10 +1012,10 @@ async function tryReal(){
     var data=await r.json();if(!data.ok)throw 0;
     lastApiData=data;
     // Fiyatlar
-    // Döviz ve madenlerde kaynak 24s değişim vermiyor: değişim '—' gösterilir.
-    ['usd','eur','gbp','jpy','chf','cad','aud','sar'].forEach(function(k){if(data.forex&&data.forex[k])setReal(k,data.forex[k].price,null);});
-    ['btc','eth','sol','xrp','avax','link'].forEach(function(k){if(data.crypto&&data.crypto[k])setReal(k,data.crypto[k].price,data.crypto[k].chg,data.crypto[k].spark);});
-    ['gold','silver','platinum','copper'].forEach(function(k){if(data.metals&&data.metals[k])setReal(k,data.metals[k].price,null);});
+    // Değişim ve grafik kaynakta yoksa '—' ve oturumda oluşan grafik gösterilir.
+    ['usd','eur','gbp','jpy','chf','cad','aud','sar'].forEach(function(k){var x=data.forex&&data.forex[k];if(x)setReal(k,x.price,x.chg,x.spark);});
+    ['btc','eth','sol','xrp','avax','link'].forEach(function(k){var x=data.crypto&&data.crypto[k];if(x)setReal(k,x.price,x.chg,Array.isArray(x.spark)?x.spark.concat([x.price]):null);});
+    ['gold','silver','platinum','copper'].forEach(function(k){var x=data.metals&&data.metals[k];if(x)setReal(k,x.price,x.chg,x.spark);});
     // Fear & Greed — gerçek veri (alternative.me)
     if(data.fearIndex&&data.fearIndex.value!=null){
       _fearReady=true;
