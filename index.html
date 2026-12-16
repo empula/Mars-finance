@@ -238,6 +238,8 @@ body{background:var(--m-bg);color:var(--m-ink);font-family:'Manrope',sans-serif;
 .rank-chg.dn{color:var(--m-neg);}
 .rank-chg.nt{color:var(--m-ink-faint);}
 .rank-bar-row{display:none;}
+.rank-empty{padding:22px 2px;font-size:12.5px;color:var(--m-ink-faint);text-align:center;}
+.rank-note{margin-top:10px;font-size:10.5px;color:var(--m-ink-faint);font-family:'IBM Plex Mono',monospace;line-height:1.6;}
 
 /* ── CALCULATOR ──────────────────────────── */
 .calc{display:flex;flex-direction:column;gap:22px;}
@@ -687,6 +689,7 @@ if(bulletinDate !== today) document.getElementById('bulletinNewBadge').style.dis
     <button class="rtab" onclick="showRank('forex',this)">Döviz</button>
   </div>
   <div class="rank-list" id="rankList"></div>
+  <div class="rank-note" id="rankNote"></div>
 </div>
 </div>
 
@@ -1015,10 +1018,8 @@ async function tryReal(){
       setFear(fi.value,fi.label,[pick(H[1]),pick(H[7]),pick(H[29]),pick(fi.yearAgo)],H);
     }
     if(data.vix)setVix(data.vix);
-    // Kripto sıralama — gerçek veri
-    if(data.cryptoRank&&data.cryptoRank.length){
-      updateCryptoRank(data.cryptoRank);
-    }
+    // Dünya varlık sıralaması — hisse, kripto, maden, döviz
+    updateRanks(data);
     // Gerçek haberler (CoinGecko News API)
     if(data.news&&data.news.length){
       _newsAll=data.news;
@@ -1031,6 +1032,7 @@ async function loadAll(){
   await tryReal();
   updateCards();
   _fgTried=true;renderFear();
+  if(!_mkt)updateRanks({});
 }
 renderGrids();loadAll();
 setInterval(loadAll,60000);
@@ -1138,125 +1140,57 @@ function setVix(v){
 var _fearReady=false,_fgTried=false,_fearCryptoText='';
 renderFear();
 
-// ── WORLD ASSET RANKINGS
-// ── RANKS — statik fallback
-var RANKS_STATIC={
-  stock:[
-    {ico:'🏢',name:'Apple',sub:'AAPL',val:'$4.1T',chg:0.82,bar:100},
-    {ico:'🤖',name:'Microsoft',sub:'MSFT',val:'$3.9T',chg:1.14,bar:95},
-    {ico:'🔍',name:'NVIDIA',sub:'NVDA',val:'$3.8T',chg:2.31,bar:93},
-    {ico:'🛒',name:'Amazon',sub:'AMZN',val:'$2.6T',chg:0.44,bar:63},
-    {ico:'🔎',name:'Alphabet',sub:'GOOGL',val:'$2.5T',chg:-0.22,bar:61},
-    {ico:'⚡',name:'Tesla',sub:'TSLA',val:'$1.4T',chg:-1.21,bar:34},
-    {ico:'💳',name:'Saudi Aramco',sub:'2222',val:'$1.9T',chg:0.11,bar:46},
-    {ico:'🏦',name:'Berkshire',sub:'BRK.A',val:'$1.2T',chg:0.33,bar:29},
-    {ico:'💊',name:'Eli Lilly',sub:'LLY',val:'$980B',chg:1.8,bar:24},
-    {ico:'💰',name:'JPMorgan',sub:'JPM',val:'$850B',chg:0.6,bar:21},
-  ],
-  cryptoFallback:[
-    {id:'bitcoin',ico:'₿',name:'Bitcoin',sub:'BTC',val:'$1.36T',chg24:1.42,mcap:1360000000000},
-    {id:'ethereum',ico:'Ξ',name:'Ethereum',sub:'ETH',val:'$242B',chg24:-0.87,mcap:242000000000},
-    {id:'ripple',ico:'✕',name:'XRP',sub:'XRP',val:'$121B',chg24:2.14,mcap:121000000000},
-    {id:'tether',ico:'🪙',name:'Tether',sub:'USDT',val:'$150B',chg24:0.01,mcap:150000000000},
-    {id:'solana',ico:'◎',name:'Solana',sub:'SOL',val:'$77B',chg24:3.21,mcap:77000000000},
-    {id:'binancecoin',ico:'🔵',name:'BNB',sub:'BNB',val:'$91B',chg24:0.55,mcap:91000000000},
-    {id:'avalanche-2',ico:'🔺',name:'Avalanche',sub:'AVAX',val:'$9.0B',chg24:-1.38,mcap:9000000000},
-    {id:'chainlink',ico:'⬡',name:'Chainlink',sub:'LINK',val:'$8.9B',chg24:0.75,mcap:8900000000},
-  ],
-  metals:[
-    {ico:'🥇',name:'Altın',sub:'XAU',val:'$27.8T',chg:0.44,bar:100},
-    {ico:'🥈',name:'Gümüş',sub:'XAG',val:'$2.8T',chg:-0.22,bar:10},
-    {ico:'⬜',name:'Platin',sub:'XPT',val:'$377B',chg:0.61,bar:1.4},
-    {ico:'⬛',name:'Paladyum',sub:'XPD',val:'$81B',chg:-0.8,bar:0.3},
-    {ico:'🟤',name:'Bakır',sub:'HG',val:'$342B',chg:-0.33,bar:1.2},
-  ],
-  forex:[
-    {ico:'🇺🇸',name:'Dolar',sub:'USD',val:'Referans',chg:0.18,bar:100},
-    {ico:'🇪🇺',name:'Euro',sub:'EUR',val:'\u20ac1 = $1.08',chg:-0.12,bar:88},
-    {ico:'🇬🇧',name:'Sterlin',sub:'GBP',val:'\u00a31 = $1.27',chg:0.31,bar:82},
-    {ico:'🇯🇵',name:'Yen',sub:'JPY',val:'\u00a5150 = $1',chg:-0.07,bar:40},
-    {ico:'🇨🇭',name:'Frank',sub:'CHF',val:'\u20a31 = $1.11',chg:0.09,bar:90},
-    {ico:'🇨🇦',name:'Kanada $',sub:'CAD',val:'C$1 = $0.73',chg:0.22,bar:62},
-    {ico:'🇸🇦',name:'Riyyal',sub:'SAR',val:'1 SAR = $0.27',chg:0.01,bar:22},
-    {ico:'🇦🇺',name:'Avust. $',sub:'AUD',val:'A$1 = $0.63',chg:-0.15,bar:55},
-  ]
-};
-var _cryptoRankData=null;
+// ── WORLD ASSET RANKINGS — hepsi /api/market verisinden hesaplanır
+// Hisseler: canlı fiyat × hisse sayısı (sunucuda). Madenler: canlı ons fiyatı ×
+// yerüstü stok tahmini. Döviz: canlı TL kurlarından 1 birimin dolar değeri.
+var _mkt=null;
 var _currentRankCat='all';
-var COIN_ICO={bitcoin:'\u20bf',ethereum:'\u039e',tether:'\ud83e\ude99',ripple:'\u2715',solana:'\u25ce',binancecoin:'\ud83d\udd35','usd-coin':'\ud83d\udfe1',cardano:'\ud83d\udd35','avalanche-2':'\ud83d\udd3a',dogecoin:'\ud83d\udc15','shiba-inu':'\ud83d\udc15',chainlink:'\u2b21',polkadot:'\u2b24',tron:'\ud83d\udd34',litecoin:'\ud83d\udd18',stellar:'\u2b50'};
-function coinIco(id){return COIN_ICO[id]||'\ud83e\ude99';}
+var OZ_PER_TONNE=32150.75;
+// Tahmini yerüstü stok (ton): altın WGC (2024 sonu), gümüş Silver Institute tahmini.
+var METAL_STOCK={gold:{name:'Altın',sub:'XAU',t:216265},silver:{name:'Gümüş',sub:'XAG',t:1751000}};
+var FX_META={eur:['Euro','EUR'],gbp:['Sterlin','GBP'],chf:['İsv. Frangı','CHF'],usd:['ABD Doları','USD'],cad:['Kanada $','CAD'],aud:['Avust. $','AUD'],sar:['Riyal','SAR'],jpy:['Yen','JPY']};
 function fMcap(v){if(!v)return'\u2014';if(v>=1e12)return'$'+(v/1e12).toFixed(2)+'T';if(v>=1e9)return'$'+(v/1e9).toFixed(1)+'B';if(v>=1e6)return'$'+(v/1e6).toFixed(0)+'M';return'$'+v;}
-
-function renderRankItems(items,list,cryptoMode){
-  var max=cryptoMode&&items.length?items[0].mcap:null;
-  items.forEach(function(item,i){
-    var n=i+1;var nc=n===1?'top1':n===2?'top2':n===3?'top3':'';
-    var up=cryptoMode?(item.chg24||0)>=0:(item.chg||0)>=0;
-    var barW=cryptoMode?(max?(item.mcap/max*100):0):Math.min(100,item.bar||0);
-    var name=item.name;
-    var sub=cryptoMode?(item.symbol?item.symbol.toUpperCase():item.sub)+' \u00b7 Kripto':item.sub;
-    var ico=cryptoMode?coinIco(item.id):item.ico;
-    var val=cryptoMode?fMcap(item.mcap):(item.val||'\u2014');
-    var chgVal=cryptoMode?(item.chg24||0):(item.chg||0);
+function rankStocks(){return((_mkt&&_mkt.stocks)||[]).map(function(x){return{name:x.name,sub:x.sym+' \u00b7 Hisse',size:x.mcap,val:fMcap(x.mcap),chg:x.chg};});}
+function rankCrypto(){return((_mkt&&_mkt.cryptoRank)||[]).map(function(x){return{name:x.name,sub:(x.symbol||'')+' \u00b7 Kripto',size:x.mcap,val:fMcap(x.mcap),chg:x.chg24};});}
+function rankMetals(){var m=(_mkt&&_mkt.metals)||{};var out=[];
+  Object.keys(METAL_STOCK).forEach(function(k){var x=m[k],d=METAL_STOCK[k];if(!x||!x.price)return;var cap=x.price*d.t*OZ_PER_TONNE;
+    out.push({name:d.name,sub:d.sub+' \u00b7 Emtia',size:cap,val:fMcap(cap),chg:x.chg});});
+  return out;}
+function rankForex(){var f=(_mkt&&_mkt.forex)||{};var u=f.usd;if(!u||!u.price)return[];var out=[];
+  Object.keys(FX_META).forEach(function(k){var x=f[k];if(!x||!x.price)return;var inUsd=x.price/u.price;
+    var chg=(k==='usd')?null:(x.chg!=null&&u.chg!=null?((1+x.chg/100)/(1+u.chg/100)-1)*100:null);
+    var val=k==='usd'?'Referans':k==='jpy'?'\u00a5'+(1/inUsd).toFixed(1)+' = $1':'1 '+FX_META[k][1]+' = $'+inUsd.toFixed(inUsd<1?4:3);
+    out.push({name:FX_META[k][0],sub:k==='usd'?'USD':FX_META[k][1]+'/USD',size:inUsd,val:val,chg:chg});});
+  return out;}
+function bySize(a){return a.filter(function(x){return x.size>0;}).sort(function(a,b){return b.size-a.size;});}
+var RANK_NOTE={
+  all:'Hisse, kripto ve değerli madenler piyasa değerine göre.',
+  stock:'Piyasa değeri: canlı fiyat × hisse sayısı (yaklaşık). Kaynak: Yahoo Finance.',
+  crypto:'Piyasa değeri ve 24 saatlik değişim. Kaynak: CoinGecko.',
+  metals:'Canlı ons fiyatı × yerüstü stok tahmini (WGC, Silver Institute).',
+  forex:'1 birimin ABD doları karşılığı; değişim dolara karşı, günlük.'
+};
+function showRank(cat,btn){
+  document.querySelectorAll('.rtab').forEach(function(b){b.classList.remove('on');});
+  if(btn)btn.classList.add('on');
+  _currentRankCat=cat;
+  var items=cat==='stock'?bySize(rankStocks()):cat==='crypto'?bySize(rankCrypto()).slice(0,15):cat==='metals'?bySize(rankMetals()):cat==='forex'?bySize(rankForex()):bySize(rankStocks().concat(rankCrypto().slice(0,10),rankMetals())).slice(0,15);
+  var list=document.getElementById('rankList');list.innerHTML='';
+  var note=document.getElementById('rankNote');
+  if(!items.length){list.innerHTML='<div class="rank-empty">'+(_mkt?'Veri alınamadı':'Yükleniyor…')+'</div>';if(note)note.textContent='';return;}
+  if(note)note.textContent=RANK_NOTE[cat]||'';
+  items.forEach(function(it,i){
+    var n=i+1,nc=n<=3?'top'+n:'';
+    var c=it.chg,cls=c==null?'nt':c>=0?'up':'dn';
+    var ct=c==null?'\u2014':(c>=0?'\u25b2 +':'\u25bc ')+Math.abs(c).toFixed(2)+'%';
     var div=document.createElement('div');div.className='rank-item';
     div.innerHTML='<div class="rank-num '+nc+'">'+n+'</div>'
-      +'<div class="rank-ico">'+ico+'</div>'
-      +'<div class="rank-body"><div class="rank-name">'+name+'</div><div class="rank-sub">'+sub+'</div>'
-      +'<div class="rank-bar-row"><div class="rank-bar-fill" style="width:'+barW+'%;background:linear-gradient(to right,var(--blue),var(--purple))"></div></div></div>'
-      +'<div class="rank-right"><div class="rank-val">'+val+'</div>'
-      +'<div class="rank-chg '+(up?'up':'dn')+'">'+(up?'\u25b2 +':'\u25bc ')+Math.abs(chgVal).toFixed(2)+'%</div></div>';
+      +'<div class="rank-body"><div class="rank-name">'+it.name+'</div><div class="rank-sub">'+it.sub+'</div></div>'
+      +'<div class="rank-right"><div class="rank-val">'+it.val+'</div><div class="rank-chg '+cls+'">'+ct+'</div></div>';
     list.appendChild(div);
   });
 }
-
-function showRank(cat,btn){
-  document.querySelectorAll('.rtab').forEach(function(b){b.classList.remove('on');});
-  btn.classList.add('on');
-  _currentRankCat=cat;
-  var list=document.getElementById('rankList');list.innerHTML='';
-  if(cat==='all'){
-    // Statik satırlar (altın + hisseler)
-    var topItems=[
-      {ico:'\ud83e\udd47',name:'Alt\u0131n',sub:'XAU \u00b7 Emtia',val:'$27.8T',chg:0.44,bar:100},
-      {ico:'\ud83c\udfe2',name:'Apple',sub:'AAPL \u00b7 S&P500',val:'$4.1T',chg:0.82,bar:15},
-      {ico:'\ud83e\udd16',name:'Microsoft',sub:'MSFT \u00b7 S&P500',val:'$3.9T',chg:1.14,bar:14},
-      {ico:'\ud83d\udd0d',name:'NVIDIA',sub:'NVDA \u00b7 S&P500',val:'$3.8T',chg:2.31,bar:14},
-      {ico:'\ud83d\uded2',name:'Amazon',sub:'AMZN \u00b7 S&P500',val:'$2.6T',chg:0.44,bar:9},
-    ];
-    renderRankItems(topItems,list,false);
-    var cryptos=_cryptoRankData||RANKS_STATIC.cryptoFallback;
-    var maxMcap=cryptos[0]?cryptos[0].mcap:1;
-    cryptos.slice(0,8).forEach(function(coin,i){
-      var n=i+6;
-      var up=(coin.chg24||0)>=0;
-      var barW=(coin.mcap/maxMcap*9.6);
-      var ico=coin.id?coinIco(coin.id):(coin.ico||'\ud83e\ude99');
-      var sym=coin.symbol?coin.symbol.toUpperCase():coin.sub;
-      var div=document.createElement('div');div.className='rank-item';
-      div.innerHTML='<div class="rank-num">'+n+'</div>'
-        +'<div class="rank-ico">'+ico+'</div>'
-        +'<div class="rank-body"><div class="rank-name">'+coin.name+'</div><div class="rank-sub">'+sym+' \u00b7 Kripto</div>'
-        +'<div class="rank-bar-row"><div class="rank-bar-fill" style="width:'+Math.min(100,barW)+'%;background:linear-gradient(to right,var(--blue),var(--purple))"></div></div></div>'
-        +'<div class="rank-right"><div class="rank-val">'+fMcap(coin.mcap)+'</div>'
-        +'<div class="rank-chg '+(up?'up':'dn')+'">'+(up?'\u25b2 +':'\u25bc ')+Math.abs(coin.chg24||0).toFixed(2)+'%</div></div>';
-      list.appendChild(div);
-    });
-    return;
-  }
-  if(cat==='crypto'){
-    var cryptos=_cryptoRankData||RANKS_STATIC.cryptoFallback;
-    renderRankItems(cryptos.slice(0,15),list,true);
-    return;
-  }
-  renderRankItems(RANKS_STATIC[cat]||[],list,false);
-}
-
-function updateCryptoRank(arr){
-  _cryptoRankData=arr;
-  if(_currentRankCat==='crypto'||_currentRankCat==='all'){
-    showRank(_currentRankCat,document.querySelector('.rtab.on'));
-  }
-}
+function updateRanks(data){_mkt=data;showRank(_currentRankCat,document.querySelector('.rtab.on'));}
 showRank('all',document.querySelector('.rtab.on'));
 
 // ── GERÇEK HABERLER (API'den)

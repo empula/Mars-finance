@@ -13,7 +13,7 @@ export default async function handler(req, res) {
       forex:{}, crypto:{},
       metals:{},
       fearIndex:{value:null,label:null,timestamp:null,history:[]}, vix:null,
-      cryptoRank:[], news:[],
+      cryptoRank:[], stocks:[], news:[],
     });
   }
 }
@@ -63,6 +63,16 @@ async function buildResponse(res) {
   // VIX (hisse piyasası "korku endeksi"), son 1 yılın günlük kapanışları.
   const vixP = safe('https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=1y&interval=1d').then(parseVix);
 
+  // Dünyanın en değerli şirketleri: canlı fiyat × dolaşımdaki hisse sayısı.
+  // Yahoo'nun piyasa değeri veren uç noktası oturum istiyor, bu yüzden hisse
+  // sayısı burada tutulur (SHARES_AS_OF tarihindeki yaklaşık değer) ve o
+  // tarihten sonraki bölünmeler Yahoo'nun split olaylarıyla düzeltilir.
+  const stocksP = Promise.all(STOCKS.map(async ([sym, name, shares]) => {
+    const d = await safe('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym)
+      + '?period1=' + SHARES_AS_OF + '&period2=' + Math.floor(Date.now() / 1000) + '&interval=1d&events=split');
+    return parseStock(d, sym, name, shares);
+  })).then(a => a.filter(Boolean).sort((x, y) => y.mcap - x.mcap));
+
   const [fx, cg, cgTop, fear, goldR, silverR, platR, copperR, newsR] = await Promise.all([
     // api.exchangerate-api.com/v4 (anahtarsız) ücretsiz kullanıcılar için
     // durağan/bayat veri döndürmeye başladı; open.er-api.com resmi halefi.
@@ -79,6 +89,7 @@ async function buildResponse(res) {
 
   const yahoo = await yahooP;
   const vix = await vixP;
+  const stocks = await stocksP;
 
   let forex = {};
   try {
@@ -217,7 +228,7 @@ async function buildResponse(res) {
   return res.status(200).json({
     ok:true,
     ts:new Date().toISOString(),
-    forex, crypto, metals, fearIndex, vix, cryptoRank, news,
+    forex, crypto, metals, fearIndex, vix, cryptoRank, stocks, news,
     // Hangi dış kaynağın yanıt verdiğini gösterir - tanı amaçlı, arayüzde kullanılmaz.
     _sources: {
       forex: Object.keys(forex).length>0, crypto: Object.keys(crypto).length>0,
@@ -227,8 +238,50 @@ async function buildResponse(res) {
       news: news.length>0,
       yahoo: Object.keys(yahoo).filter(k => yahoo[k]),
       vix: vix != null,
+      stocks: stocks.length,
     },
   });
+}
+
+// [Yahoo sembolü, ad, SHARES_AS_OF tarihindeki yaklaşık hisse sayısı].
+// GOOGL: A+B+C sınıflarının toplamı. BRK-B: B hissesi eşdeğeri (1 A = 1500 B).
+// TSM: ADR eşdeğeri (1 ADR = 5 adi hisse). 2222.SR: fiyat SAR, USD'ye çevrilir.
+const SHARES_AS_OF = 1780272000; // 2026-06-01
+const STOCKS = [
+  ['AAPL', 'Apple', 14.7e9],
+  ['MSFT', 'Microsoft', 7.43e9],
+  ['NVDA', 'NVIDIA', 24.3e9],
+  ['GOOGL', 'Alphabet', 12.1e9],
+  ['AMZN', 'Amazon', 10.7e9],
+  ['META', 'Meta', 2.51e9],
+  ['AVGO', 'Broadcom', 4.72e9],
+  ['TSLA', 'Tesla', 3.22e9],
+  ['2222.SR', 'Saudi Aramco', 242e9],
+  ['BRK-B', 'Berkshire Hathaway', 2.157e9],
+  ['TSM', 'TSMC', 5.186e9],
+  ['LLY', 'Eli Lilly', 0.897e9],
+  ['JPM', 'JPMorgan', 2.75e9],
+  ['WMT', 'Walmart', 7.98e9],
+];
+const SAR_PER_USD = 3.75; // sabit kur
+
+function parseStock(d, sym, name, shares) {
+  try {
+    const r = d?.chart?.result?.[0];
+    const m = r?.meta;
+    const price = m?.regularMarketPrice;
+    if (typeof price !== 'number' || !(price > 0)) return null;
+    const closes = (r?.indicators?.quote?.[0]?.close || []).filter(v => typeof v === 'number' && isFinite(v));
+    const prev = closes.length >= 2 ? closes[closes.length - 2] : null;
+    const chg = prev > 0 ? (price / prev - 1) * 100 : null;
+    let factor = 1;
+    for (const sp of Object.values(r?.events?.splits || {})) {
+      if (sp.numerator > 0 && sp.denominator > 0) factor *= sp.numerator / sp.denominator;
+    }
+    const usd = m.currency === 'SAR' ? price / SAR_PER_USD : price;
+    if (m.currency !== 'USD' && m.currency !== 'SAR') return null;
+    return { sym, name, price: usd, chg, mcap: usd * shares * factor };
+  } catch (e) { return null; }
 }
 
 // Yahoo v8 chart yanıtından fiyat, günlük % değişim ve inceltilmiş seri çıkarır.
