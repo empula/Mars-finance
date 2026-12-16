@@ -24,13 +24,33 @@ function label(addr) {
   return KNOWN[l] || (addr.slice(0, 6) + '…' + addr.slice(-4));
 }
 
+async function getEthPrice() {
+  try {
+    const r = await fetch('https://api.etherscan.io/v2/api?chainid=1&module=stats&action=ethprice&apikey=' + ETHERSCAN_KEY);
+    const d = await r.json();
+    const v = parseFloat(d?.result?.ethusd);
+    if (isFinite(v) && v > 0) return v;
+  } catch (e) { /* CoinGecko'ya geç */ }
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
+    const d = await r.json();
+    const v = d?.ethereum?.usd;
+    if (typeof v === 'number' && v > 0) return v;
+  } catch (e) { /* fiyat yok */ }
+  return null;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 's-maxage=30');
 
   try {
-    const ethPrice = 2000;
-    const btcPrice = 68000;
+    // Canlı ETH fiyatı: önce Etherscan (aynı anahtar), olmazsa CoinGecko.
+    // İkisi de yanıt vermezse dolar değeri uydurmak yerine hata döneriz.
+    const ethPrice = await getEthPrice();
+    if (!ethPrice) {
+      return res.status(200).json({ ok: false, error: 'ETH fiyatı alınamadı', data: [] });
+    }
     const now = Math.floor(Date.now() / 1000);
     const whales = [];
     const seen = new Set();
@@ -78,7 +98,6 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       data: whales.slice(0, 20),
-      btcPrice,
       ethPrice,
     });
 
