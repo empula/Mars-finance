@@ -179,33 +179,35 @@ body{background:var(--m-bg);color:var(--m-ink);font-family:'Manrope',sans-serif;
 .sec-title{font-family:'Chakra Petch',sans-serif;font-size:1.35rem;font-weight:600;letter-spacing:-.01em;margin-bottom:16px;}
 
 /* ── FEAR INDEX ───────────────────── */
-.fear-card{position:relative;}
-.fear-card-glow{display:none;}
-.fear-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
-.fear-title{font-family:'Chakra Petch',sans-serif;font-size:15px;font-weight:600;color:var(--m-ink);letter-spacing:-.01em;}
-.fear-subtitle{font-size:10.5px;color:var(--m-ink-faint);margin-top:2px;}
-.fear-score-wrap{text-align:right;}
-.fear-score{font-family:'Chakra Petch',sans-serif;font-size:2.6rem;font-weight:700;letter-spacing:-.02em;line-height:1;}
-.fear-label{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:4px;color:var(--m-ink-dim);}
-/* Gauge */
-.gauge-wrap{position:relative;width:100%;height:88px;margin-bottom:14px;}
-.gauge-svg{width:100%;height:88px;}
-.gauge-needle{transform-origin:50% 100%;transition:transform 1.2s cubic-bezier(.34,1.3,.64,1);}
-.gauge-label-row{display:flex;justify-content:space-between;margin-top:-4px;}
-.gauge-lbl{font-size:9.5px;color:var(--m-ink-faint);font-weight:600;}
-/* History */
-.fear-hist-row{display:flex;gap:1px;margin-bottom:18px;margin-top:14px;background:var(--m-hair);border:1px solid var(--m-hair);}
-.fh-item{flex:1;background:var(--m-surface);padding:10px 4px 8px;text-align:center;min-width:0;}
-.fh-period{font-size:9px;color:var(--m-ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
-.fh-score{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;}
-.fh-name{font-size:8.5px;font-weight:700;margin-top:2px;color:var(--m-ink-dim);}
-/* Market sentiment */
-.fear-sent-row{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--m-hair);border:1px solid var(--m-hair);}
-.sent-item{background:var(--m-surface);padding:12px 13px;}
-.sent-name{font-size:10.5px;color:var(--m-ink-faint);font-weight:600;margin-bottom:7px;}
-.sent-bar-wrap{height:2px;background:var(--m-surface2);margin-bottom:6px;overflow:hidden;}
-.sent-bar{height:100%;transition:width 1s ease;}
-.sent-pct{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;}
+/* Beş bölge rengi (alternative.me sınıflandırması); açık temada koyulaşır. */
+:root{--fz0:#f04040;--fz1:#f08020;--fz2:#e8c820;--fz3:#80d040;--fz4:#22d45e;}
+:root[data-theme="light"]{--fz0:#D3234A;--fz1:#C85A10;--fz2:#A88A00;--fz3:#4E9A1E;--fz4:#1F9E5C;}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--fz0:#D3234A;--fz1:#C85A10;--fz2:#A88A00;--fz3:#4E9A1E;--fz4:#1F9E5C;}}
+.fear-card{--fc:var(--m-ink-faint);position:relative;overflow:hidden;background:linear-gradient(160deg,var(--m-surface2),var(--m-surface) 60%);border:1px solid var(--m-hair);border-radius:22px;padding:18px 18px 16px;}
+.fear-card-glow{position:absolute;left:50%;top:40px;width:280px;height:280px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--fc) 22%,transparent),transparent 65%);transition:background .6s;}
+.fear-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.fear-title{font-weight:800;font-size:13.5px;color:var(--m-ink);}
+.fear-subtitle{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--m-ink-faint);margin-top:2px;}
+.fear-chip{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--m-ink-dim);border:1px solid var(--m-hair-strong);border-radius:99px;padding:3px 9px;flex-shrink:0;}
+.gauge-wrap{position:relative;width:280px;max-width:100%;margin:8px auto 0;}
+.gauge-svg{display:block;width:100%;height:auto;overflow:visible;}
+.gauge-marker{transition:transform 1.1s cubic-bezier(.34,1.3,.64,1);}
+.gauge-center{position:absolute;left:0;right:0;top:41%;text-align:center;}
+.fear-score{font-family:'Chakra Petch',sans-serif;font-size:52px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--fc);text-shadow:0 0 24px color-mix(in srgb,var(--fc) 45%,transparent);}
+.fear-label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-top:6px;color:var(--fc);}
+.gauge-scale{display:flex;justify-content:space-between;width:280px;max-width:100%;margin:-2px auto 0;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--m-ink-faint);}
+.fear-hist-row{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;}
+.fh-item{background:var(--m-hair);border-radius:14px;padding:9px 4px;text-align:center;min-width:0;}
+.fh-period{font-size:9px;color:var(--m-ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.fh-score{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;margin-top:3px;}
+.fh-name{font-size:8.5px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fear-trend{position:relative;margin-top:16px;}
+.fear-trend-h{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--m-ink-faint);margin-bottom:6px;}
+.fear-bars{display:flex;align-items:flex-end;gap:3px;height:44px;}
+.fear-bars:empty{display:none;}
+.fear-bars i{flex:1;min-width:0;border-radius:3px 3px 1px 1px;opacity:.8;}
+.fear-bars i:last-child{opacity:1;box-shadow:0 0 10px var(--fc);}
+@media (prefers-reduced-motion:reduce){.gauge-marker{transition:none;}}
 
 /* ── ASSET RANKINGS ───────────────── */
 .rank-card{}
@@ -538,57 +540,31 @@ footer{text-align:center;padding:40px 16px 32px;border-top:1px solid var(--m-hai
 <div class="page-sec" id="fg">
 <div class="slabel"><div class="slabel-bar"></div><div class="slabel-txt">Piyasa Duygu Endeksi</div></div>
 <div class="fear-card" id="fearCard">
-  <div class="fear-card-glow" id="fearGlow"></div>
+  <div class="fear-card-glow"></div>
   <div class="fear-top">
     <div>
-      <div class="fear-title">Korku & Açgözlülük Endeksi</div>
-      <div class="fear-subtitle">alternative.me · Kripto Piyasası</div>
+      <div class="fear-title">Korku &amp; Açgözlülük</div>
+      <div class="fear-subtitle">alternative.me · kripto piyasası</div>
     </div>
-    <div class="fear-score-wrap">
-      <div class="fear-score" id="fearScore">—</div>
-      <div class="fear-label" id="fearLabel">Açgözlülük</div>
-    </div>
+    <div class="fear-chip" id="fearChip" style="display:none"><span class="dot"></span>CANLI</div>
   </div>
-  <!-- Gauge -->
   <div class="gauge-wrap">
-    <svg class="gauge-svg" viewBox="0 0 300 100">
-      <defs>
-        <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#f04040"/>
-          <stop offset="25%" stop-color="#f08020"/>
-          <stop offset="50%" stop-color="#f0d020"/>
-          <stop offset="75%" stop-color="#80d030"/>
-          <stop offset="100%" stop-color="#22d45e"/>
-        </linearGradient>
-      </defs>
-      <!-- Track -->
-      <path d="M 30 90 A 120 120 0 0 1 270 90" fill="none" stroke="var(--m-surface2)" stroke-width="10" stroke-linecap="round"/>
-      <!-- Color arc -->
-      <path d="M 30 90 A 120 120 0 0 1 270 90" fill="none" stroke="url(#gaugeGrad)" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
-      <!-- Needle -->
-      <g class="gauge-needle" id="gaugeNeedle">
-        <line x1="150" y1="90" x2="150" y2="24" stroke="var(--m-ink)" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="150" cy="90" r="4" fill="var(--m-ink)"/>
-      </g>
-      <!-- Score labels -->
-      <text x="22" y="105" font-size="9" fill="var(--m-ink-faint)" text-anchor="middle" font-family="IBM Plex Mono">0</text>
-      <text x="150" y="15" font-size="9" fill="var(--m-ink-faint)" text-anchor="middle" font-family="IBM Plex Mono">50</text>
-      <text x="278" y="105" font-size="9" fill="var(--m-ink-faint)" text-anchor="middle" font-family="IBM Plex Mono">100</text>
-    </svg>
-    <div class="gauge-label-row">
-      <span class="gauge-lbl" style="color:#f04040">Aşırı Korku</span>
-      <span class="gauge-lbl">Korku</span>
-      <span class="gauge-lbl">Nötr</span>
-      <span class="gauge-lbl">Açgözlülük</span>
-      <span class="gauge-lbl" style="color:#22d45e">Aşırı Açgözlülük</span>
+    <svg class="gauge-svg" id="gaugeSvg" viewBox="0 0 280 160" aria-hidden="true"></svg>
+    <div class="gauge-center">
+      <div class="fear-score" id="fearScore">—</div>
+      <div class="fear-label" id="fearLabel">Yükleniyor…</div>
     </div>
   </div>
-  <!-- History -->
+  <div class="gauge-scale"><span>0 · Korku</span><span>Açgözlülük · 100</span></div>
   <div class="fear-hist-row">
-    <div class="fh-item"><div class="fh-period">Dün</div><div class="fh-score" id="fh0">—</div><div class="fh-name" id="fhn0">—</div></div>
-    <div class="fh-item"><div class="fh-period">1 Hafta</div><div class="fh-score" id="fh1">—</div><div class="fh-name" id="fhn1">—</div></div>
-    <div class="fh-item"><div class="fh-period">1 Ay</div><div class="fh-score" id="fh2">—</div><div class="fh-name" id="fhn2">—</div></div>
-    <div class="fh-item"><div class="fh-period">1 Yıl</div><div class="fh-score" id="fh3">—</div><div class="fh-name" id="fhn3">—</div></div>
+    <div class="fh-item"><div class="fh-period">Dün</div><div class="fh-score" id="fh0">—</div><div class="fh-name" id="fhn0"></div></div>
+    <div class="fh-item"><div class="fh-period">1 Hafta</div><div class="fh-score" id="fh1">—</div><div class="fh-name" id="fhn1"></div></div>
+    <div class="fh-item"><div class="fh-period">1 Ay</div><div class="fh-score" id="fh2">—</div><div class="fh-name" id="fhn2"></div></div>
+    <div class="fh-item"><div class="fh-period">1 Yıl</div><div class="fh-score" id="fh3">—</div><div class="fh-name" id="fhn3"></div></div>
+  </div>
+  <div class="fear-trend">
+    <div class="fear-trend-h"><span id="fearTrendL"></span><span id="fearTrend"></span></div>
+    <div class="fear-bars" id="fearBars"></div>
   </div>
 </div>
 </div>
@@ -1022,7 +998,7 @@ async function tryReal(){
       var fi=data.fearIndex;
       var H=fi.history||[];
       var pick=function(h){return h?{value:h.value,label:h.label}:null;};
-      setFear(fi.value,fi.label,[pick(H[1]),pick(H[7]),pick(H[29]),pick(fi.yearAgo)]);
+      setFear(fi.value,fi.label,[pick(H[1]),pick(H[7]),pick(H[29]),pick(fi.yearAgo)],H);
     }
     // Kripto sıralama — gerçek veri
     if(data.cryptoRank&&data.cryptoRank.length){
@@ -1039,54 +1015,81 @@ async function tryReal(){
 async function loadAll(){
   await tryReal();
   updateCards();
+  if(!_fearReady)document.getElementById('fearLabel').textContent='Veri alınamadı';
 }
 renderGrids();loadAll();
 setInterval(loadAll,60000);
 
 // ── FEAR & GREED INDEX
-var FEAR_LABELS=['Aşırı Korku','Aşırı Korku','Korku','Korku','Nötr','Nötr','Açgözlülük','Açgözlülük','Aşırı Açgözlülük','Aşırı Açgözlülük'];
-var FEAR_COLORS=['#f04040','#f04040','#f08020','#f0a020','#f0d020','#c0d030','#80d040','#40c050','#22d45e','#22d45e'];
-function fearLabel(s){return FEAR_LABELS[Math.min(9,Math.floor(s/10))];}
-function fearColor(s){return FEAR_COLORS[Math.min(9,Math.floor(s/10))];}
-// alternative.me kendi sınıflandırmasını gönderir; onu Türkçeye çeviririz.
-var FEAR_TR={'Extreme Fear':'Aşırı Korku','Fear':'Korku','Neutral':'Nötr','Greed':'Açgözlülük','Extreme Greed':'Aşırı Açgözlülük'};
-function fearText(score,label){return FEAR_TR[label]||fearLabel(score);}
-function setFear(score,label,hist){
+// Bölgeler: 0–24 Aşırı Korku, 25–44 Korku, 45–55 Nötr, 56–75 Açgözlülük,
+// 76–100 Aşırı Açgözlülük. Kaynak kendi sınıflandırmasını gönderirse o esas alınır.
+var FEAR_ZONES=[[0,25],[25,45],[45,56],[56,76],[76,101]];
+var FEAR_NAMES=['Aşırı Korku','Korku','Nötr','Açgözlülük','Aşırı Açgözlülük'];
+var FEAR_EN={'Extreme Fear':0,'Fear':1,'Neutral':2,'Greed':3,'Extreme Greed':4};
+function fearZone(v,label){
+  if(label&&FEAR_EN[label]!=null)return FEAR_EN[label];
+  for(var i=0;i<5;i++)if(v<FEAR_ZONES[i][1])return i;
+  return 4;
+}
+function fearCol(z){return 'var(--fz'+z+')';}
+// Yay üzerindeki nokta: 0 → sol, 100 → sağ.
+function gaugePt(v,r){var a=Math.PI*(1-v/100);return[140+r*Math.cos(a),150-r*Math.sin(a)];}
+function drawGauge(score,zone){
+  var R=120,g='';
+  FEAR_ZONES.forEach(function(zr,i){
+    var a=gaugePt(zr[0]+0.9,R),b=gaugePt(Math.min(100,zr[1])-0.9,R),on=i===zone;
+    g+='<path d="M'+a[0].toFixed(1)+','+a[1].toFixed(1)+' A'+R+','+R+' 0 0 1 '+b[0].toFixed(1)+','+b[1].toFixed(1)+'" fill="none" style="stroke:'+fearCol(i)+'" stroke-width="'+(on?14:10)+'" stroke-linecap="round" opacity="'+(on?1:.28)+'"/>';
+  });
+  for(var t=0;t<=100;t+=5){
+    var p1=gaugePt(t,R-16),p2=gaugePt(t,R-(t%25?19:23));
+    g+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" style="stroke:var(--m-hair-strong)" stroke-width="1"/>';
+  }
+  if(score!=null){
+    // Nokta yayın merkezi etrafında döndürülür; geçişte kayarak yerine oturur.
+    var ang=-90+score/100*180;
+    g+='<g class="gauge-marker" style="transform-origin:140px 150px;transform:rotate('+ang+'deg)">'
+      +'<circle cx="140" cy="'+(150-R)+'" r="11" style="fill:'+fearCol(zone)+'" opacity=".25"/>'
+      +'<circle cx="140" cy="'+(150-R)+'" r="6" style="fill:var(--m-ink);stroke:'+fearCol(zone)+'" stroke-width="3"/></g>';
+  }
+  document.getElementById('gaugeSvg').innerHTML=g;
+}
+function setFear(score,label,hist,series){
+  var z=fearZone(score,label);
+  document.getElementById('fearCard').style.setProperty('--fc',fearCol(z));
   document.getElementById('fearScore').textContent=score;
-  var lbl=fearText(score,label);
-  var col=fearColor(score);
-  document.getElementById('fearLabel').textContent=lbl;
-  document.getElementById('fearLabel').style.color=col;
-  document.getElementById('fearScore').style.color=col;
-  document.getElementById('fearGlow').style.background='radial-gradient(circle,'+col+'22,transparent 70%)';
-  // Needle: score 0→left(-90deg), score 100→right(90deg)
-  var angle=-90+(score/100)*180;
-  document.getElementById('gaugeNeedle').style.transform='rotate('+angle+'deg)';
+  document.getElementById('fearLabel').textContent=FEAR_NAMES[z];
+  drawGauge(score,z);
   // Geçmiş: dün, 1 hafta, 1 ay, 1 yıl önce (veri yoksa '—')
   for(var i=0;i<4;i++){
     var h=hist&&hist[i];
     var se=document.getElementById('fh'+i),ne=document.getElementById('fhn'+i);
     if(h&&typeof h.value==='number'&&!isNaN(h.value)){
-      var c=fearColor(h.value);
-      se.textContent=h.value;se.style.color=c;
-      ne.textContent=fearText(h.value,h.label);ne.style.color=c;
+      var hz=fearZone(h.value,h.label);
+      se.textContent=h.value;se.style.color=fearCol(hz);
+      ne.textContent=FEAR_NAMES[hz];ne.style.color=fearCol(hz);
     }else{se.textContent='—';se.style.color='';ne.textContent='';}
   }
+  // Son 30 gün: soldan sağa eskiden yeniye (API bugünden geriye gönderir).
+  var bars=document.getElementById('fearBars'),tr=document.getElementById('fearTrend');
+  var pts=(series||[]).filter(function(x){return x&&typeof x.value==='number'&&!isNaN(x.value);}).slice(0,30).reverse();
+  if(pts.length>=2){
+    bars.innerHTML=pts.map(function(x){return'<i title="'+x.value+'" style="height:'+(8+x.value*0.36).toFixed(1)+'px;background:'+fearCol(fearZone(x.value,x.label))+'"></i>';}).join('');
+    var diff=pts[pts.length-1].value-pts[0].value;
+    tr.textContent=pts.length+' günde '+(diff>0?'+':'')+diff+' puan';
+    document.getElementById('fearTrendL').textContent='Son '+pts.length+' gün';
+  }else{bars.innerHTML='';tr.textContent='';document.getElementById('fearTrendL').textContent='';}
+  document.getElementById('fearChip').style.display='flex';
 }
 // ── FEAR & GREED — API'den gelir, simülasyon KAPALI
-// Sahte "50 Nötr" göstermek yerine veri gelene kadar dürüstçe "—" gösterir.
+// Veri gelene kadar "—" gösterilir.
 var _fearReady=false;
 function showFearPending(){
-  var el=document.getElementById('fearScore');if(!el||_fearReady)return;
-  el.textContent='—';el.style.color='';
-  var lbl=document.getElementById('fearLabel');if(lbl){lbl.textContent='Yükleniyor…';lbl.style.color='';}
-  for(var i=0;i<4;i++){
-    var h=document.getElementById('fh'+i),hn=document.getElementById('fhn'+i);
-    if(h){h.textContent='—';h.style.color='';}
-    if(hn){hn.textContent='';}
-  }
+  if(_fearReady)return;
+  document.getElementById('fearScore').textContent='—';
+  document.getElementById('fearLabel').textContent='Yükleniyor…';
+  drawGauge(null,-1);
 }
-setTimeout(showFearPending,800);
+showFearPending();
 
 // ── WORLD ASSET RANKINGS
 // ── RANKS — statik fallback
